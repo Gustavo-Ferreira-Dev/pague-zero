@@ -1,0 +1,116 @@
+﻿@model PagueZero.Models.QuadroAvaliacoes
+
+<div class="pz-av">
+    @Html.AntiForgeryToken()
+
+    @if (Model.MinhaNota > 0)
+    {
+        <div class="pz-av-minha" data-nota="@Model.MinhaNota">
+            <div class="pz-av-minha-titulo">Sua avaliação</div>
+            <div class="pz-av-estrelas">
+                @for (int s = 1; s <= 5; s++)
+                {
+                    <button type="button" class="pz-av-estrela @(s <= Model.MinhaNota ? "ativa" : "")" data-valor="@s" aria-label="@s estrelas">★</button>
+                }
+            </div>
+            <button type="button" class="pz-av-editar">Editar</button>
+        </div>
+    }
+
+    <div class="pz-av-resumo">
+        @for (int s = 5; s >= 1; s--)
+        {
+            var qtd = Model.Distribuicao[s - 1];
+            var pct = Model.Total > 0 ? qtd * 100 / Model.Total : 0;
+
+            <div class="pz-av-linha">
+                <span class="pz-av-rotulo">@s ★</span>
+                <div class="pz-av-barra">
+                    <div class="pz-av-barra-cheia" style="width:@(pct)%"></div>
+                </div>
+                <span class="pz-av-qtd">@qtd</span>
+            </div>
+        }
+    </div>
+
+    <div class="pz-av-lista">
+        <div class="pz-av-lista-titulo">Comentários</div>
+
+        @if (!Model.Comentarios.Any())
+        {
+            <p class="pz-av-vazio">Nenhum comentário ainda.</p>
+        }
+
+        @foreach (var c in Model.Comentarios)
+        {
+            <div class="pz-av-item @(c.Minha ? "minha" : "")" data-id="@c.Id">
+                <div class="pz-av-item-topo">
+                    <strong>@c.Nome</strong>
+                    <span class="pz-av-nota">@(new string('★', c.Nota))@(new string('☆', 5 - c.Nota))</span>
+                </div>
+
+                <p class="pz-av-texto">@c.Texto</p>
+                <small class="pz-av-data">@c.Data.ToString("dd/MM/yyyy")</small>
+
+                <div class="pz-av-acoes">
+                    @if (Model.PodeReagir && !c.Minha)
+                    {
+                        <button type="button" class="pz-av-reacao @(c.MinhaReacao == 1 ? "ativa" : "")" data-positiva="true">Gostei @c.Positivas</button>
+
+                        if (c.Denunciado)
+                        {
+                            <button type="button" class="pz-av-link pz-av-retirar" data-alvo="Comentario">Retirar denúncia</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="pz-av-link pz-av-denunciar" data-alvo="Comentario">Denunciar</button>
+                        }
+                    }
+                    else
+                    {
+                        <span class="pz-av-contagem">Gostei @c.Positivas</span>
+                    }
+
+                    @if (c.Minha)
+                    {
+                        <button type="button" class="pz-av-link pz-av-editar-comentario">Editar</button>
+                        <button type="button" class="pz-av-link pz-av-excluir-comentario">Excluir</button>
+                    }
+                </div>
+
+                @if (c.Resposta != null)
+                {
+                    <div class="pz-av-resposta">
+                        <strong>Resposta do estabelecimento</strong>
+                        <p>@c.Resposta</p>
+                        <small>@(c.DataResposta?.ToString("dd/MM/yyyy HH:mm"))</small>
+
+                        @if (Model.PodeResponder)
+                        {
+                            <button type="button" class="pz-av-link pz-av-excluir-resposta">Excluir resposta</button>
+                        }
+
+                        @if (Model.EhBeneficiario)
+                        {
+                            if (c.RespostaDenunciada)
+                            {
+                                <button type="button" class="pz-av-link pz-av-retirar" data-alvo="Resposta">Retirar denúncia</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="pz-av-link pz-av-denunciar" data-alvo="Resposta">Denunciar resposta</button>
+                            }
+                        }
+                    </div>
+                }
+                else if (Model.PodeResponder)
+                {
+                    <div class="pz-av-responder">
+                        <input type="text" class="pz-av-campo pz-av-campo-resposta" maxlength="500" placeholder="Responder este comentário" />
+                        <button type="button" class="pz-av-enviar-resposta">Responder</button>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

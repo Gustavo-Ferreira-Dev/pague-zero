@@ -1,0 +1,70 @@
+﻿<script src="~/js/anuncio-form.js" asp-append-version="true"></script>
+<script>
+    var botaoCategoria = document.getElementById("botaoCategoria");
+    var listaCategoria = document.getElementById("listaCategoria");
+    var campoCategoria = document.getElementById("Categoria");
+    var opcoesCategoria = listaCategoria.querySelectorAll("button");
+    var botaoRequer = document.getElementById("botaoRequer");
+    var listaRequer = document.getElementById("listaRequer");
+    var campoRegra = document.getElementById("RegraRetirada");
+    var caixas = listaRequer.querySelectorAll("input[type=checkbox]");
+
+    function atualizarCategoria() {
+        var valor = campoCategoria.value;
+
+        botaoCategoria.textContent = valor === "" ? "Selecione" : valor;
+        botaoCategoria.classList.toggle("pz-an-vazio", valor === "");
+
+        for (var i = 0; i < opcoesCategoria.length; i++) {
+            opcoesCategoria[i].classList.toggle("ativa", opcoesCategoria[i].value === valor);
+        }
+    }
+
+    function atualizarRequer() {
+        var soma = 0;
+        var nomes = [];
+
+        for (var i = 0; i < caixas.length; i++) {
+            if (caixas[i].checked) {
+                soma += Number(caixas[i].value);
+                nomes.push(caixas[i].parentElement.textContent.trim());
+            }
+        }
+
+        campoRegra.value = soma;
+        botaoRequer.textContent = nomes.length > 0 ? nomes.join(", ") : "Nenhum";
+        botaoRequer.classList.toggle("pz-an-vazio", nomes.length === 0);
+    }
+
+    botaoCategoria.addEventListener("click", function () {
+        listaRequer.hidden = true;
+        listaCategoria.hidden = !listaCategoria.hidden;
+    });
+
+    botaoRequer.addEventListener("click", function () {
+        listaCategoria.hidden = true;
+        listaRequer.hidden = !listaRequer.hidden;
+    });
+
+    document.addEventListener("click", function (e) {
+        if (!e.target.closest(".pz-an-seletor")) {
+            listaCategoria.hidden = true;
+            listaRequer.hidden = true;
+        }
+    });
+
+    for (var i = 0; i < opcoesCategoria.length; i++) {
+        opcoesCategoria[i].addEventListener("click", function () {
+            campoCategoria.value = this.value;
+            listaCategoria.hidden = true;
+            atualizarCategoria();
+        });
+    }
+
+    for (var j = 0; j < caixas.length; j++) {
+        caixas[j].addEventListener("change", atualizarRequer);
+    }
+
+    atualizarCategoria();
+    atualizarRequer();
+</script>

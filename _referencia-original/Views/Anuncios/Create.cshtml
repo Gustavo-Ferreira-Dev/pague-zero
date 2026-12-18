@@ -1,0 +1,104 @@
+@using PagueZero.Web.Models
+@model Anuncio
+
+@{
+    ViewData["Title"] = "Cadastro";
+    Layout = "~/Views/Shared/_LayoutPainel.cshtml";
+
+    var historico = ViewBag.Historico as IEnumerable<Anuncio> ?? new List<Anuncio>();
+    var sucesso = TempData["Sucesso"] as string;
+    var copiadoDe = ViewBag.CopiadoDe as string;
+
+    string CorStatus(StatusAnuncio s)
+    {
+        if (s == StatusAnuncio.Ativo) return "success";
+        if (s == StatusAnuncio.Doado) return "primary";
+        if (s == StatusAnuncio.Vencido || s == StatusAnuncio.Inativo) return "secondary";
+        return "danger";
+    }
+}
+
+<link rel="stylesheet" href="~/css/anuncio.css" asp-append-version="true" />
+
+<style>
+    .pz-linha-historico {
+        display: none;
+    }
+
+    @@media (max-width: 991.98px) {
+        .pz-linha-historico {
+            display: block;
+            width: 100%;
+            margin: 4px 0;
+            border: 0;
+            border-top: 2px solid #ced4da;
+            opacity: 1;
+        }
+
+        body.dark-mode .pz-linha-historico {
+            border-top-color: #3c3c3c;
+        }
+    }
+</style>
+
+<div class="pz-an-pagina">
+    <div class="pz-an-topo">
+        <h4>Novo anúncio</h4>
+    </div>
+
+    @if (!string.IsNullOrEmpty(sucesso))
+    {
+        <div class="alert alert-success">@sucesso</div>
+    }
+
+    @if (!string.IsNullOrEmpty(copiadoDe))
+    {
+        <div class="alert alert-info py-2">
+            Dados de <strong>@copiadoDe</strong> copiados. Ajuste o que precisar e informe a nova validade.
+        </div>
+    }
+
+    <div class="pz-an-grade">
+        <partial name="_FormAnuncio" model="Model" />
+
+        <hr class="pz-linha-historico" />
+
+        <div class="pz-an-card pz-an-historico">
+            <h5 class="pz-an-titulo">Histórico</h5>
+            <p class="pz-an-sub">Clique em um anúncio para copiar os dados e a foto para o novo cadastro.</p>
+
+            <div class="pz-an-lista">
+                @if (!historico.Any())
+                {
+                    <p class="pz-an-sub">Você ainda não postou nenhum anúncio.</p>
+                }
+
+                @foreach (var h in historico)
+                {
+                    <a asp-action="Create" asp-route-copiarDe="@h.Id" class="pz-an-item">
+                        @if (!string.IsNullOrEmpty(h.ImagemCaminho))
+                        {
+                            <img src="@h.ImagemCaminho" alt="@h.Nome" />
+                        }
+                        else
+                        {
+                            <div class="pz-an-miniatura"></div>
+                        }
+
+                        <div class="pz-an-item-texto">
+                            <strong>@h.Nome</strong>
+                            <small>@h.Categoria &middot; @h.Quantidade un.</small>
+                        </div>
+
+                        <span class="@("badge text-bg-" + CorStatus(h.Status))">@h.Status</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_FormAnuncioScripts" />
+}

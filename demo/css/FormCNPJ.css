@@ -1,0 +1,4 @@
+﻿.mascara-cnpj {
+    /* Força o navegador a reconhecer o elemento como texto, ignorando a validação numérica do C# */
+    -moz-appearance: textfield;
+}

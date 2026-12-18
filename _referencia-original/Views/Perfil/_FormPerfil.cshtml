@@ -1,0 +1,220 @@
+﻿@model PagueZero.Models.Beneficiario
+
+@{
+    var editando = ViewData["Editando"] as bool? ?? false;
+    var oculto = editando ? "" : "d-none";
+    var temFoto = !string.IsNullOrEmpty(Model.ImagemCaminho);
+    var inicial = string.IsNullOrWhiteSpace(Model.NomeCompleto) ? "?" : Model.NomeCompleto.Trim().Substring(0, 1).ToUpper();
+}
+
+<style>
+    .pz-form-perfil fieldset.pz-campos[disabled] {
+        display: none;
+    }
+
+    .pz-perfil-topo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .pz-foto-wrap {
+        position: relative;
+        width: 96px;
+        height: 96px;
+    }
+
+    .pz-foto {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 96px;
+        height: 96px;
+        overflow: hidden;
+        border-radius: 50%;
+        background-color: #e8f0eb;
+        color: #03a057;
+        font-size: 2.2rem;
+        font-weight: 700;
+    }
+
+    .pz-foto-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .pz-foto-lapis {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        background-color: #03a057;
+        color: #ffffff;
+    }
+
+    .pz-perfil-nome {
+        margin: 12px 0 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .pz-foto-erro {
+        margin: 6px 0 0;
+        color: #e5383b;
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .pz-excluir-conta {
+        display: none;
+        margin-top: 24px;
+        padding-top: 12px;
+        border-top: 1px solid #e4e4e4;
+        text-align: center;
+    }
+
+        .pz-excluir-conta.em-edicao,
+        .pz-usuario.editando .pz-excluir-conta {
+            display: block;
+        }
+
+        .pz-excluir-conta summary {
+            display: inline-block;
+            color: #e5383b;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            list-style: none;
+        }
+
+            .pz-excluir-conta summary::-webkit-details-marker {
+                display: none;
+            }
+
+    .pz-excluir-form {
+        margin-top: 12px;
+        text-align: left;
+    }
+
+        .pz-excluir-form p {
+            margin: 0 0 10px;
+            color: #777777;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .pz-excluir-form .form-control {
+            margin-bottom: 10px;
+        }
+
+    body.dark-mode .pz-foto {
+        background-color: #2a2a2a;
+    }
+
+    body.dark-mode .pz-foto-lapis {
+        border-color: #1e1e1e;
+    }
+
+    body.dark-mode .pz-excluir-conta {
+        border-top-color: #3c3c3c;
+    }
+
+    body.dark-mode .pz-excluir-form p {
+        color: #bbbbbb;
+    }
+</style>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success">@TempData["Sucesso"]</div>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erro"]</div>
+}
+
+<form asp-controller="Perfil" asp-action="Index" method="post" enctype="multipart/form-data" class="pz-form-perfil p-2">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <input type="hidden" name="senhaAtual" value="" />
+
+    <div class="pz-perfil-topo">
+        <div class="pz-foto-wrap">
+            <div class="pz-foto">
+                <img class="pz-foto-img @(temFoto ? "" : "d-none")" src="@(temFoto ? Url.Content(Model.ImagemCaminho!) : "")" alt="Foto de perfil" />
+                <span class="pz-foto-inicial @(temFoto ? "d-none" : "")">@inicial</span>
+            </div>
+            <button type="button" class="pz-foto-lapis pz-edicao @oculto" aria-label="Trocar foto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325" />
+                </svg>
+            </button>
+            <input type="file" name="Imagem" accept=".png,.jpg,.jpeg" hidden />
+        </div>
+        <p class="pz-foto-erro" hidden></p>
+        <h5 class="pz-perfil-nome">@Model.NomeCompleto</h5>
+    </div>
+
+    <fieldset class="pz-campos" disabled="@(!editando)">
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="NomeCompleto" class="form-label"></label>
+                <input asp-for="NomeCompleto" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Nome de usuário</label>
+                <input class="form-control" value="@Model.NomeUsuario" disabled />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EmailUsuario" class="form-label"></label>
+                <input asp-for="EmailUsuario" class="form-control" />
+            </div>
+            <div class="col-12 text-center pz-edicao @oculto">
+                <button type="button" class="btn btn-light border rounded-pill px-4 pz-alterar-senha">Alterar senha</button>
+            </div>
+            <div class="col-12 pz-nova-senha d-none">
+                <label for="novaSenha" class="form-label">Nova senha</label>
+                <input id="novaSenha" name="novaSenha" type="password" class="form-control" autocomplete="new-password" />
+            </div>
+            <div class="col-12 pz-confirmar-senha d-none">
+                <label for="confirmarSenha" class="form-label">Confirmar nova senha</label>
+                <input id="confirmarSenha" name="confirmarSenha" type="password" class="form-control" autocomplete="new-password" />
+            </div>
+        </div>
+    </fieldset>
+
+    <div class="text-center mt-4">
+        <button type="button" class="btn btn-success BotaoVerde pz-editar @(editando ? "d-none" : "")">Editar perfil</button>
+        <button type="submit" class="btn btn-success BotaoVerde pz-salvar @oculto" disabled>Salvar</button>
+        <button type="button" class="btn btn-light BotaoCinza border rounded-pill px-4 ms-2 pz-cancelar @oculto">Cancelar</button>
+    </div>
+
+    <div class="text-center mt-4 pt-3 border-top pz-tema @(editando ? "d-none" : "")">
+        <label class="form-label d-block fw-semibold mb-2">Aparência</label>
+        <div class="d-inline-flex bg-light border p-1 rounded-pill" role="group" aria-label="Seleção de Tema">
+            <button type="button" id="btn-theme-light" class="btn btn-theme-toggle rounded-pill px-4 py-2 fw-medium border-0">Claro</button>
+            <button type="button" id="btn-theme-dark" class="btn btn-theme-toggle rounded-pill px-4 py-2 fw-medium border-0">Escuro</button>
+        </div>
+    </div>
+</form>
+
+<details class="pz-excluir-conta @(editando ? "em-edicao" : "")">
+    <summary>Excluir conta</summary>
+
+    <form asp-controller="Perfil" asp-action="Excluir" method="post" class="pz-excluir-form">
+        <p>Seus dados são apagados e essa ação não pode ser desfeita. Digite sua senha atual para confirmar.</p>
+        <input type="password" name="senhaAtual" class="form-control" placeholder="Senha atual" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-danger rounded-pill w-100">Excluir minha conta</button>
+    </form>
+</details>

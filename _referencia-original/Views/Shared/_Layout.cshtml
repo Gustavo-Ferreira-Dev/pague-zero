@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#03A057" />
+    <title>@ViewData["Title"] - PagueZero</title>
+
+    <link rel="manifest" href="~/manifest.json" />
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico?v=2" />
+    <link rel="apple-touch-icon" href="~/img/pwa/apple-touch-icon.png?v=3" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/notyf/3.10.0/notyf.min.css" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/carrinho.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PagueZero.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Fontes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Campos.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Botao.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/confirmacao.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/avaliacoes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/introducao.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/aviso-dados.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/paisagem.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/visual.css" asp-append-version="true" />
+    <script src="~/js/mascaras.js" asp-append-version="true"></script>
+</head>
+<body class="cabecalho-claro">
+    <partial name="_AvisoInatividade" />
+    <partial name="_Introducao" />
+
+    <div class="container-fluid p-0" id="paginaPrincipal">
+        <div class="d-flex flex-column bg-light min-vh-100">
+            <partial name="_Menu" />
+            <div class="container-fluid flex-grow-1">
+                <main role="main" class="pb-5">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    </div>
+
+    @if ((string?)ViewContext.RouteData.Values["controller"] == "Home")
+    {
+        <partial name="_CookieConsentPartial" />
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/carrinho.js" asp-append-version="true"></script>
+    <script src="~/js/painel-anuncio.js" asp-append-version="true"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    <script src="~/js/notificacoes.js" asp-append-version="true"></script>
+    <script src="~/js/menu.js" asp-append-version="true"></script>
+    <script src="~/js/confirmar-limpar.js" asp-append-version="true"></script>
+    <script src="~/js/instalar.js" asp-append-version="true"></script>
+    <script src="~/js/avaliacoes.js" asp-append-version="true"></script>
+    <script src="~/js/denuncias.js" asp-append-version="true"></script>
+    <script src="~/js/tema-barra.js" asp-append-version="true"></script>
+    <script src="~/js/introducao.js" asp-append-version="true"></script>
+
+    @await Component.InvokeAsync("Notyf")
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

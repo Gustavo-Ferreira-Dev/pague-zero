@@ -1,0 +1,18 @@
+﻿.pz-seta.oculta {
+    display: none;
+}
+
+.pz-seta.pz-seta-esquerda {
+    right: auto;
+    left: 8px;
+}
+
+@media (min-width: 768px) {
+    #paginaPrincipal .pz-destaques-area {
+        margin-left: 0;
+    }
+
+    #paginaPrincipal .pz-destaques {
+        padding-left: 32px;
+    }
+}

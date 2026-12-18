@@ -1,0 +1,40 @@
+﻿@media (min-width: 768px) {
+    body #popupAnuncio .pz-popup-caixa {
+        height: 100%;
+    }
+
+    body #popupAnuncio .pz-popup-corpo {
+        display: flex;
+        flex-direction: column;
+    }
+
+    body #popupAnuncio .pz-an-card.pz-an-curvo {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+    }
+
+    body #popupAnuncio .pz-an-foto {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 220px;
+    }
+
+    body #popupAnuncio .pz-an-corpo {
+        flex: none;
+    }
+
+    body.pz-lado-a-lado #popupEstabelecimento {
+        justify-content: flex-end;
+        padding: 16px calc(50% + 8px) 16px 16px !important;
+    }
+
+        body.pz-lado-a-lado #popupEstabelecimento .pz-loja-janela {
+            height: 100%;
+        }
+
+    body.pz-lado-a-lado #popupAnuncio {
+        justify-content: flex-start;
+        padding: 16px 16px 16px calc(50% + 8px) !important;
+    }
+}

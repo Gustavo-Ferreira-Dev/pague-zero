@@ -1,0 +1,148 @@
+﻿@model List<PagueZero.Models.CarrinhoItem>
+
+@{
+    var meses = new[] { "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez" };
+    var primeiro = Model[0];
+    var nomeLoja = primeiro.Anuncio!.Estabelecimento?.NomeEstabelecimento ?? "-";
+    var estabelecimentoId = primeiro.Anuncio.EstabelecimentoId;
+    var numero = Model.Min(i => i.Id).ToString("0000");
+    var data = primeiro.DataResgatado ?? DateTime.Now;
+    var dataTexto = $"{data.Day:00} {meses[data.Month - 1]} {data.Year} às {data:HH:mm}";
+    var produtos = Model
+        .GroupBy(i => i.AnuncioId)
+        .Select(g => new { Item = g.First(), Qtd = g.Count() })
+        .ToList();
+
+    var notasLojas = (Dictionary<int, int>)ViewBag.NotasLojas;
+    var notasProdutos = (Dictionary<int, int>)ViewBag.NotasProdutos;
+    var comentariosLojas = (Dictionary<int, string>)ViewBag.ComentariosLojas;
+    var notaLoja = notasLojas.TryGetValue(estabelecimentoId, out var nl) ? nl : 0;
+    var comentarioLoja = comentariosLojas.TryGetValue(estabelecimentoId, out var cl) ? cl : "";
+
+    var estrela = Html.Raw("<svg viewBox='0 0 24 24'><polygon points='12,2 15.1,8.6 22,9.3 16.8,14 18.3,21 12,17.4 5.7,21 7.2,14 2,9.3 8.9,8.6'/></svg>");
+    var iconeLoja = Html.Raw("<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9l1.5-5h13L20 9'/><path d='M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0'/><path d='M5 12v8h14v-8'/></svg>");
+    var iconeRecibo = Html.Raw("<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z'/><path d='M9 8h6M9 12h6'/></svg>");
+}
+
+<div id="modalDoacao" class="pz-doa-fundo">
+    <div class="pz-doa-folha">
+
+        <div class="pz-doa-topo">
+            <div class="pz-doa-alca"></div>
+            <div class="pz-doa-cabecalho">
+                <div class="overflow-hidden">
+                    <div class="pz-doa-titulo">Detalhes da Doação</div>
+                    <div class="pz-doa-sub text-truncate">@nomeLoja • #@numero</div>
+                </div>
+                <button type="button" class="pz-doa-fechar" aria-label="Fechar">&#10005;</button>
+            </div>
+        </div>
+
+        <form id="formAvaliacao" method="post" action="/Avaliacoes/Avaliar" class="pz-doa-corpo">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="estabelecimentoId" value="@estabelecimentoId" />
+
+            <div class="pz-doa-verde">
+                <div class="pz-doa-loja-icone">@iconeLoja</div>
+                <div class="pz-doa-verde-titulo">Avaliar @nomeLoja</div>
+                <div class="pz-doa-verde-texto">@(notaLoja > 0 ? "Toque nas estrelas para alterar sua avaliação" : "Como foi a doação?")</div>
+                <div class="pz-doa-estrelas">
+                    @for (int s = 1; s <= 5; s++)
+                    {
+                        <button type="button" class="pz-doa-estrela @(s <= notaLoja ? "ativa" : "")" data-valor="@s" aria-label="@s estrelas">@estrela</button>
+                    }
+                    <input type="hidden" name="nota" class="pz-doa-nota" value="@notaLoja" />
+                </div>
+
+                <div class="pz-doa-comentario" data-estabelecimento="@estabelecimentoId" data-salvo="@comentarioLoja">
+                    <button type="button" class="pz-doa-comentario-lixeira" aria-label="Excluir comentário">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                            <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                        </svg>
+                    </button>
+                    <input type="text" name="comentario" class="pz-doa-comentario-campo" maxlength="100" placeholder="Escreva um comentário (opcional)" autocomplete="off" value="@comentarioLoja" @(comentarioLoja != "" ? "readonly" : "") />
+                    <button type="button" class="pz-doa-comentario-lapis" aria-label="Editar comentário">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="comprovanteDoacao" class="pz-doa-comprovante">
+                <div class="pz-doa-comp-icone">@iconeRecibo</div>
+                <div class="pz-doa-comp-titulo">COMPROVANTE</div>
+                <div class="pz-doa-comp-sub">DOAÇÃO EFETIVADA</div>
+
+                <div class="pz-doa-tracejada"></div>
+
+                <div class="pz-doa-linha">
+                    <div>Estabelecimento</div>
+                    <div class="pz-doa-valor">@nomeLoja</div>
+                </div>
+                <div class="pz-doa-linha">
+                    <div>Data</div>
+                    <div class="pz-doa-valor">@dataTexto</div>
+                </div>
+                <div class="pz-doa-linha">
+                    <div>ID da Transação</div>
+                    <div class="pz-doa-codigo">#@numero</div>
+                </div>
+
+                <div class="pz-doa-tracejada"></div>
+
+                <div class="pz-doa-sec">Itens Doados</div>
+                @foreach (var p in produtos)
+                {
+                    <div class="pz-doa-linha">
+                        <div>@p.Qtd x @p.Item.Anuncio!.Nome</div>
+                        <div class="pz-doa-recebido">Recebido</div>
+                    </div>
+                }
+            </div>
+
+            <button type="button" id="btnImprimirDoacao" class="pz-doa-compartilhar">Compartilhar Comprovante (PDF)</button>
+
+            <div class="pz-doa-lista-titulo">Listagem</div>
+
+            @foreach (var p in produtos)
+            {
+                var anuncio = p.Item.Anuncio!;
+                var notaProduto = notasProdutos.TryGetValue(anuncio.Id, out var np) ? np : 0;
+
+                <div class="pz-doa-produto">
+                    @if (!string.IsNullOrEmpty(anuncio.ImagemCaminho))
+                    {
+                        <img src="@anuncio.ImagemCaminho" alt="@anuncio.Nome" class="pz-doa-produto-img" />
+                    }
+                    else
+                    {
+                        <div class="pz-doa-produto-img"></div>
+                    }
+                    <div class="overflow-hidden">
+                        <div class="pz-doa-prod-nome">@anuncio.Nome</div>
+                        <div class="pz-doa-prod-qtd">Qtd: @p.Qtd un</div>
+                        <input type="hidden" name="anuncioIds" value="@anuncio.Id" />
+                        <div class="pz-doa-estrelas pequenas">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <button type="button" class="pz-doa-estrela @(s <= notaProduto ? "ativa" : "")" data-valor="@s" aria-label="@s estrelas">@estrela</button>
+                            }
+                            <input type="hidden" name="notasItens" class="pz-doa-nota" value="@notaProduto" />
+                            @if (notaProduto == 0)
+                            {
+                                <div class="pz-doa-rotulo">Avaliar</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </form>
+
+        <div class="pz-doa-rodape">
+            <button type="button" class="pz-doa-concluir">Concluir &#10003;</button>
+        </div>
+
+    </div>
+</div>

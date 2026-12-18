@@ -1,0 +1,49 @@
+@model IEnumerable<PagueZero.Models.Beneficiario>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1 class="d-flex align-items-center justify-content-center"><img src="~/img/logo-pague-zero-animado.svg" alt="Logo Pague Zero" style="width:40px; height:40px;"></h1>
+<h2 class="Font1 d-flex align-items-center justify-content-center">Pague Zero</h2>
+
+<h4 class="Font2 d-flex align-items-center justify-content-center ">Lista dos usuários cadastrados</h4>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.NomeCompleto)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NomeUsuario)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EmailUsuario)
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.NomeCompleto)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NomeUsuario)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EmailUsuario)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

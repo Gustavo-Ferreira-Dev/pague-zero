@@ -1,0 +1,212 @@
+﻿.pz-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    max-width: 520px;
+    margin: 0 auto;
+    overflow: hidden;
+    background-color: #f8f9fa;
+    transition: opacity .4s ease, transform .4s ease;
+    touch-action: pan-y;
+}
+
+    .pz-intro[hidden] {
+        display: none;
+    }
+
+    .pz-intro.saindo {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+    }
+
+.pz-intro-pular {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    right: 16px;
+    z-index: 3;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 20px;
+    background-color: rgba(3, 160, 87, 0.12);
+    color: #03a057;
+    font-weight: 600;
+}
+
+.pz-intro-palco {
+    position: relative;
+    flex: 1 1 56%;
+    overflow: hidden;
+}
+
+.pz-intro-img {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 40px) 24px 30px;
+    transition: transform .6s cubic-bezier(.22, .8, .3, 1);
+}
+
+    .pz-intro-img img {
+        width: 100%;
+        max-width: 340px;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .pz-intro-img .pz-intro-logo {
+        max-width: 260px;
+    }
+
+.pz-intro-base {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    min-height: 330px;
+    padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 26px);
+    background-color: #03a057;
+    color: #ffffff;
+}
+
+.pz-intro-onda {
+    position: absolute;
+    top: -59px;
+    left: 0;
+    width: 100%;
+    height: 60px;
+}
+
+.pz-intro-pontos {
+    display: flex;
+    gap: 8px;
+    margin: 18px 0 16px;
+}
+
+.pz-intro-ponto {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.45);
+    transition: width .3s ease, background-color .3s ease;
+}
+
+    .pz-intro-ponto.ativo {
+        width: 28px;
+        background-color: #ffc800;
+    }
+
+.pz-intro-textos {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 130px;
+    overflow: hidden;
+}
+
+.pz-intro-texto {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    transition: transform .5s cubic-bezier(.22, .8, .3, 1), opacity .4s ease;
+}
+
+    .pz-intro-texto h2 {
+        margin-bottom: 10px;
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+
+    .pz-intro-texto p {
+        margin: 0;
+        font-size: 0.98rem;
+        line-height: 1.4;
+        opacity: 0.92;
+    }
+
+.pz-intro-botoes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.pz-intro-botao {
+    min-width: 150px;
+    padding: 14px 36px;
+    border: 0;
+    border-radius: 30px;
+    background-color: #ffffff;
+    color: #03a057;
+    font-size: 1.05rem;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+    .pz-intro-botao:active {
+        transform: scale(0.97);
+    }
+
+.pz-intro-voltar {
+    padding: 14px 26px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 30px;
+    background-color: transparent;
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+    .pz-intro-voltar:active {
+        transform: scale(0.97);
+    }
+
+@media (orientation: landscape) {
+    .pz-intro {
+        max-width: none;
+        flex-direction: row;
+    }
+
+    .pz-intro-pular {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    .pz-intro-palco {
+        flex: 1 1 50%;
+    }
+
+    .pz-intro-img {
+        padding: 24px;
+    }
+
+        .pz-intro-img img {
+            max-width: 300px;
+        }
+
+    .pz-intro-base {
+        flex: 0 0 50%;
+        justify-content: center;
+        min-height: 0;
+        padding: 24px 40px;
+    }
+
+    .pz-intro-onda {
+        display: none;
+    }
+
+    .pz-intro-pontos {
+        margin-top: 0;
+    }
+
+    .pz-intro-textos {
+        flex: 0 0 150px;
+        min-height: 0;
+    }
+}

@@ -1,0 +1,51 @@
+@model PagueZero.Models.Beneficiario
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<h1 class="d-flex align-items-center justify-content-center"><img src="~/img/logo-pague-zero-animado.svg" alt="Logo Pague Zero" style="width:40px; height:40px;"></h1>
+<h2 class="Font1 d-flex align-items-center justify-content-center">Pague Zero</h2>
+
+<h4 class="Font2 d-flex align-items-center justify-content-center ">Doe antes de vencer.</h4>
+
+<div class="row d-flex align-items-center justify-content-center w-100">
+    <div class="col-12 px-4">
+        <form id="formLogin" asp-controller="Beneficiarios" asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group FontCinza  " >
+                <label asp-for="EmailUsuario" class="control-label"></label>
+                <input asp-for="EmailUsuario" class="form-control Camp_Login" />
+                <span asp-validation-for="EmailUsuario" class="text-danger"></span>
+            </div>
+            <div class="form-group FontCinza">
+                <label asp-for="SenhalUsuario" class="control-label"></label>
+                <input asp-for="SenhalUsuario" class="form-control Camp_Login" />
+                <span asp-validation-for="SenhalUsuario" class="text-danger"></span>
+            </div>
+
+            <h5 class="text-danger text-center mt-3">@(ViewBag.Message ?? TempData["Message"])</h5>
+
+            <div class="form-group d-flex justify-content-center">
+                <input type="submit" value="Entrar" class="btn btn-success mt-3  BotaoVerde " />
+            </div>
+        </form>
+        
+    </div>
+</div>
+@if (!User.Identity.IsAuthenticated)
+{
+
+<div>
+    <p class="d-flex align-items-center justify-content-center">Ainda não tem conta? 
+        <a href="#offcanvasCriarConta" data-bs-toggle="offcanvas" class="Link_verde ms-1">Criar conta</a>
+</div>  
+    }
+<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasCriarConta" style="width: 100%; max-width: 500px;">
+    
+    <div class="offcanvas-body" id="offcanvasCreateBody">
+        
+        <partial name="~/Views/Beneficiarios/Create.cshtml" model="new PagueZero.Models.Beneficiario()" />
+    </div>
+</div>

@@ -1,0 +1,40 @@
+﻿@model PagueZero.Web.Models.Estabelecimento
+
+<div class="mb-3">
+    <label class="d-flex align-items-center justify-content-center bg-light border rounded-4 text-muted small text-center overflow-hidden mx-auto"
+           style="cursor:pointer; width:100%; max-width:350px; aspect-ratio:1 / 1;" data-foto-box>
+        @if (!string.IsNullOrEmpty(Model?.ImagemCaminho))
+        {
+            <img src="@Model!.ImagemCaminho" alt="" style="width:100%; height:100%; object-fit:cover;" />
+        }
+        else
+        {
+            <span class="p-2">+ Foto do estabelecimento (PNG ou JPG)</span>
+        }
+        <input asp-for="Imagem" type="file" accept=".png,.jpg,.jpeg" class="d-none" data-foto-input />
+    </label>
+    <span asp-validation-for="Imagem" class="text-danger small"></span>
+</div>
+
+<script>
+    if (!window.fotoEstabelecimentoPronto) {
+        window.fotoEstabelecimentoPronto = true;
+
+        document.addEventListener('change', function (e) {
+            var input = e.target;
+            if (!input.matches || !input.matches('[data-foto-input]')) return;
+
+            var arquivo = input.files[0];
+            if (!arquivo) return;
+
+            var box = input.closest('[data-foto-box]');
+            Array.from(box.children).forEach(function (c) {
+                if (c !== input) c.classList.add('d-none');
+            });
+
+            box.style.backgroundImage = 'url(' + URL.createObjectURL(arquivo) + ')';
+            box.style.backgroundSize = 'cover';
+            box.style.backgroundPosition = 'center';
+        });
+    }
+</script>

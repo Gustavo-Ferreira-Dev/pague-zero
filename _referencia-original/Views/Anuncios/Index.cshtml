@@ -1,0 +1,522 @@
+@using PagueZero.Web.Models
+@{
+    ViewData["Title"] = "Meus anúncios";
+    Layout = "~/Views/Shared/_LayoutPainel.cshtml";
+
+    var selecionado = ViewBag.Selecionado as Anuncio;
+    var editando = ViewBag.Editando as bool? ?? false;
+    var abrir = ViewBag.Abrir as bool? ?? false;
+    var estabelecimento = ViewBag.Estabelecimento as Estabelecimento;
+    var lista = ViewBag.Lista as List<Anuncio> ?? new List<Anuncio>();
+    var suspensos = ViewBag.Suspensos as List<Anuncio> ?? new List<Anuncio>();
+    var inativos = ViewBag.Inativos as List<Anuncio> ?? new List<Anuncio>();
+    var sucesso = TempData["Sucesso"] as string;
+
+    ViewData["SelecionadoId"] = selecionado?.Id;
+
+    string CorStatus(StatusAnuncio s)
+    {
+        if (s == StatusAnuncio.Ativo) return "success";
+        if (s == StatusAnuncio.Doado) return "primary";
+        if (s == StatusAnuncio.Vencido || s == StatusAnuncio.Inativo) return "secondary";
+        return "danger";
+    }
+}
+
+<link rel="stylesheet" href="~/css/anuncio.css" asp-append-version="true" />
+
+<style>
+    .pz-an-direita {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+        .pz-an-direita > * {
+            flex: 1;
+            min-height: 0;
+        }
+
+    .pz-an-item-ativo {
+        outline: 3px solid #03a057;
+        outline-offset: -3px;
+    }
+
+    .pz-an-pagina .pz-an-topo {
+        flex-wrap: nowrap;
+        gap: 12px;
+        margin-top: -0.5rem;
+        margin-bottom: 6px;
+    }
+
+    .pz-an-topo h4 {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        line-height: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .pz-an-topo .menu-carrinho {
+        flex: none;
+        width: 200px;
+        max-width: 55%;
+        height: 36px;
+        min-height: 0;
+        margin: 0;
+    }
+
+        .pz-an-topo .menu-carrinho .menu-opcao {
+            padding-top: 0;
+            padding-bottom: 0;
+            font-size: 0.9rem;
+            line-height: 34px;
+        }
+
+    .pz-an-busca {
+        display: none;
+    }
+
+    .pz-an-inativos-botao {
+        display: none;
+        flex: none;
+        height: 36px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 30px;
+        background-color: #f5b301;
+        color: #222222;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+        .pz-an-inativos-botao.azul {
+            background-color: #1f6feb;
+            color: #ffffff;
+        }
+
+    .pz-etopo-filtros.pz-inat-azul {
+        color: #1f6feb;
+    }
+
+    .pz-etopo-filtros.pz-inat-amarelo {
+        color: #f5b301;
+    }
+
+    .pz-linha-historico {
+        display: none;
+    }
+
+    .pz-an-selecionado {
+        display: contents;
+    }
+
+    .pz-an-popup-fechar {
+        display: none;
+    }
+
+    @@media (min-width: 768px) {
+        .pz-an-busca {
+            display: flex;
+            flex: 0 1 190px;
+            align-items: center;
+            gap: 4px;
+            min-width: 120px;
+            height: 36px;
+            padding: 0 14px 0 4px;
+            border: 1px solid #e4e4e4;
+            border-radius: 30px;
+            background-color: #ffffff;
+        }
+
+        .pz-an-busca input {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: #333333;
+            font-size: 0.85rem;
+        }
+
+        .pz-an-busca-botao {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: #555555;
+            order: -1;
+        }
+
+        .pz-an-inativos-botao {
+            display: block;
+        }
+
+        body.dark-mode .pz-an-busca {
+            border-color: #3c3c3c;
+            background-color: #2b2b2b;
+        }
+
+            body.dark-mode .pz-an-busca input,
+            body.dark-mode .pz-an-busca-botao {
+                color: #eeeeee;
+            }
+    }
+
+    @@media (min-width: 992px) {
+        .pz-an-grade {
+            grid-template-rows: minmax(0, 1fr);
+        }
+    }
+
+    .pz-an-reativar {
+        flex: none;
+        padding: 6px 14px;
+        border: 0;
+        border-radius: 20px;
+        background-color: #03a057;
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 767.98px) {
+        .pz-an-selecionado {
+            display: none;
+        }
+
+            .pz-an-selecionado.aberto {
+                position: fixed;
+                inset: 0;
+                z-index: 1060;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+                background-color: rgba(0, 0, 0, 0.55);
+            }
+
+                .pz-an-selecionado.aberto .pz-an-form {
+                    width: 100%;
+                    max-width: 460px;
+                    max-height: 100%;
+                }
+
+                .pz-an-selecionado.aberto .pz-an-popup-fechar {
+                    position: absolute;
+                    top: 24px;
+                    right: 24px;
+                    z-index: 2;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 50%;
+                    background-color: rgba(255, 255, 255, 0.9);
+                    color: #222222;
+                    font-size: 1.5rem;
+                    line-height: 1;
+                    text-decoration: none;
+                }
+
+        .pz-an-topo .menu-carrinho {
+            width: 140px;
+        }
+    }
+
+    @@media (min-width: 768px) and (max-width: 991.98px) {
+        .pz-linha-historico {
+            display: block;
+            width: 100%;
+            margin: 4px 0;
+            border: 0;
+            border-top: 2px solid #ced4da;
+            opacity: 1;
+        }
+
+        body.dark-mode .pz-linha-historico {
+            border-top-color: #3c3c3c;
+        }
+    }
+</style>
+
+<div class="pz-an-pagina">
+    <div class="pz-an-topo d-flex justify-content-between align-items-center">
+        <h4>Meus anúncios</h4>
+
+        <div class="pz-an-busca">
+            <input type="search" id="buscaPerfil" placeholder="Buscar anúncio" autocomplete="off" />
+            <button type="button" id="botaoBuscaPerfil" class="pz-an-busca-botao" aria-label="Pesquisar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="menu-carrinho" id="menuModoAnuncios">
+            <span class="menu-indicador"></span>
+            <button type="button" class="menu-opcao ativo" data-modo="perfil">Perfil</button>
+            <button type="button" class="menu-opcao" data-modo="lista">Lista</button>
+        </div>
+
+        <button type="button" id="botaoInativos" class="pz-an-inativos-botao">Inativos</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(sucesso))
+    {
+        <div class="alert alert-success">@sucesso</div>
+    }
+
+    <div class="pz-an-grade">
+        @if (selecionado == null)
+        {
+            <div class="pz-an-form">
+                <div class="pz-an-card d-flex align-items-center justify-content-center text-center">
+                    <p class="pz-an-sub m-0">Nenhum anúncio cadastrado.</p>
+                </div>
+            </div>
+        }
+        else if (editando)
+        {
+            <div class="pz-an-selecionado @(abrir ? "aberto" : "")">
+                <a asp-action="Index" class="pz-an-popup-fechar" aria-label="Fechar">&times;</a>
+                <partial name="_FormAnuncio" model="selecionado" />
+            </div>
+        }
+        else
+        {
+            <div class="pz-an-selecionado @(abrir ? "aberto" : "")">
+                <a asp-action="Index" class="pz-an-popup-fechar" aria-label="Fechar">&times;</a>
+                <partial name="_AnuncioExpandido" model="selecionado" />
+            </div>
+        }
+
+        <hr class="pz-linha-historico" />
+
+        <div class="pz-an-direita">
+            @if (estabelecimento != null)
+            {
+                <partial name="_PerfilEmbutido" model="estabelecimento" />
+            }
+
+            <div id="painelLista" class="pz-an-card pz-an-historico d-none">
+                <h5 class="pz-an-titulo">Anúncios</h5>
+
+                <div class="pz-an-lista">
+                    @if (!lista.Any())
+                    {
+                        <p class="pz-an-sub">Nenhum anúncio cadastrado.</p>
+                    }
+
+                    @foreach (var h in lista)
+                    {
+                        <a asp-action="Index" asp-route-id="@h.Id" asp-route-abrir="true" class="pz-an-item @(h.Id == selecionado?.Id ? "pz-an-item-ativo" : "")">
+                            @if (!string.IsNullOrEmpty(h.ImagemCaminho))
+                            {
+                                <img src="@h.ImagemCaminho" alt="@h.Nome" />
+                            }
+                            else
+                            {
+                                <div class="pz-an-miniatura"></div>
+                            }
+
+                            <div class="pz-an-item-texto">
+                                <strong>@h.Nome</strong>
+                                <small>@h.Categoria &middot; @h.Quantidade un.</small>
+                            </div>
+
+                            <span class="@("badge text-bg-" + CorStatus(h.Status))">@h.Status</span>
+                        </a>
+                    }
+                </div>
+
+                @if (suspensos.Any())
+                {
+                    <h5 class="pz-an-titulo mt-3">Anúncios suspensos</h5>
+                    <p class="pz-an-sub">Suspensos automaticamente por denúncias. Não aparecem para os beneficiários.</p>
+
+                    <div class="pz-an-lista">
+                        @foreach (var h in suspensos)
+                        {
+                            <a asp-action="Index" asp-route-id="@h.Id" asp-route-abrir="true" class="pz-an-item @(h.Id == selecionado?.Id ? "pz-an-item-ativo" : "")">
+                                @if (!string.IsNullOrEmpty(h.ImagemCaminho))
+                                {
+                                    <img src="@h.ImagemCaminho" alt="@h.Nome" />
+                                }
+                                else
+                                {
+                                    <div class="pz-an-miniatura"></div>
+                                }
+
+                                <div class="pz-an-item-texto">
+                                    <strong>@h.Nome</strong>
+                                    <small>@h.Categoria &middot; @h.Quantidade un.</small>
+                                </div>
+
+                                <span class="badge text-bg-danger">Suspenso</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div id="painelInativos" class="pz-an-card pz-an-historico d-none">
+                <h5 class="pz-an-titulo">Anúncios inativos</h5>
+
+                <div class="pz-an-lista">
+                    @if (!inativos.Any())
+                    {
+                        <p class="pz-an-sub">Nenhum anúncio inativo.</p>
+                    }
+
+                    @foreach (var h in inativos)
+                    {
+                        <div class="pz-an-item">
+                            @if (!string.IsNullOrEmpty(h.ImagemCaminho))
+                            {
+                                <img src="@h.ImagemCaminho" alt="@h.Nome" />
+                            }
+                            else
+                            {
+                                <div class="pz-an-miniatura"></div>
+                            }
+
+                            <div class="pz-an-item-texto">
+                                <strong>@h.Nome</strong>
+                                <small>@h.Categoria &middot; @h.Quantidade un.</small>
+                            </div>
+
+                            <form asp-action="Reativar" asp-route-id="@h.Id" method="post" class="m-0">
+                                <button type="submit" class="pz-an-reativar">Reativar</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (selecionado != null && editando)
+    {
+        <partial name="_ValidationScriptsPartial" />
+        <partial name="_FormAnuncioScripts" />
+    }
+
+    <script>
+        var painelPerfil = document.querySelector('.pz-meus-perfil');
+        var painelLista = document.getElementById('painelLista');
+        var painelInativos = document.getElementById('painelInativos');
+        var botaoInativos = document.getElementById('botaoInativos');
+        var botaoInativosTopo = null;
+        var modoAtual = 'perfil';
+        var modoAnterior = 'perfil';
+        var menuModo = document.getElementById('menuModoAnuncios');
+        var botoesModo = menuModo.querySelectorAll('[data-modo]');
+        var campoBusca = document.getElementById('buscaPerfil');
+        var botaoBusca = document.getElementById('botaoBuscaPerfil');
+
+        function mostrarModo(modo) {
+            var inativosAberto = modo === 'inativos';
+
+            if (!inativosAberto) {
+                modoAnterior = modo;
+                localStorage.setItem('modoMeusAnuncios', modo);
+            }
+
+            modoAtual = modo;
+
+            if (painelPerfil) {
+                painelPerfil.classList.toggle('d-none', modo !== 'perfil');
+            }
+
+            painelLista.classList.toggle('d-none', modo !== 'lista');
+            painelInativos.classList.toggle('d-none', !inativosAberto);
+            menuModo.classList.toggle('d-none', inativosAberto);
+            menuModo.classList.toggle('historico', modo === 'lista');
+
+            for (var i = 0; i < botoesModo.length; i++) {
+                botoesModo[i].classList.toggle('ativo', botoesModo[i].getAttribute('data-modo') === modo);
+            }
+
+            botaoInativos.textContent = inativosAberto ? 'Ativos' : 'Inativos';
+            botaoInativos.classList.toggle('azul', inativosAberto);
+
+            if (botaoInativosTopo) {
+                botaoInativosTopo.classList.toggle('pz-inat-azul', inativosAberto);
+                botaoInativosTopo.classList.toggle('pz-inat-amarelo', !inativosAberto);
+                botaoInativosTopo.setAttribute('aria-label', inativosAberto ? 'Anúncios ativos' : 'Anúncios inativos');
+            }
+        }
+
+        function alternarInativos() {
+            mostrarModo(modoAtual === 'inativos' ? modoAnterior : 'inativos');
+        }
+
+        var barraTopo = document.querySelector('.pz-etopo-busca');
+
+        if (barraTopo) {
+            botaoInativosTopo = document.createElement('button');
+            botaoInativosTopo.type = 'button';
+            botaoInativosTopo.className = 'pz-etopo-filtros pz-inat-amarelo';
+            botaoInativosTopo.setAttribute('aria-label', 'Anúncios inativos');
+            botaoInativosTopo.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5zm13-3H1v2h14zM5 7.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/></svg>';
+            barraTopo.appendChild(botaoInativosTopo);
+            botaoInativosTopo.addEventListener('click', alternarInativos);
+        }
+
+        botaoInativos.addEventListener('click', alternarInativos);
+
+        for (var i = 0; i < botoesModo.length; i++) {
+            botoesModo[i].onclick = function () {
+                mostrarModo(this.getAttribute('data-modo'));
+            };
+        }
+
+        botaoBusca.addEventListener('click', function () {
+            campoBusca.focus();
+        });
+
+        campoBusca.addEventListener('input', function () {
+            var termo = campoBusca.value.trim().toLowerCase();
+            var total = 0;
+            var cartoes = document.querySelectorAll('.pz-meus-perfil [data-busca]');
+            var itensLista = document.querySelectorAll('#painelLista .pz-an-item, #painelInativos .pz-an-item');
+
+            for (var c = 0; c < cartoes.length; c++) {
+                var aparece = cartoes[c].getAttribute('data-busca').indexOf(termo) !== -1;
+                cartoes[c].classList.toggle('d-none', !aparece);
+
+                if (aparece) {
+                    total++;
+                }
+            }
+
+            for (var l = 0; l < itensLista.length; l++) {
+                var combina = termo === '' || itensLista[l].textContent.toLowerCase().indexOf(termo) !== -1;
+                itensLista[l].classList.toggle('pz-oculto-busca', !combina);
+            }
+
+            var vazio = document.getElementById('perfilSemResultado');
+
+            if (vazio) {
+                vazio.classList.toggle('d-none', total !== 0);
+            }
+        });
+
+        var modoSalvo = localStorage.getItem('modoMeusAnuncios');
+
+        mostrarModo(modoSalvo === 'lista' ? 'lista' : 'perfil');
+    </script>
+}

@@ -1,0 +1,106 @@
+@using PagueZero.Web.Models
+@using System.Security.Claims
+@model Anuncio
+@{
+    ViewData["Title"] = Model.Nome;
+
+    // O dono do anúncio vê o painel lateral; qualquer outra pessoa vê o layout do site
+    bool ehDono = User.Identity?.IsAuthenticated == true
+        && User.FindFirstValue(ClaimTypes.NameIdentifier) == Model.EstabelecimentoId.ToString();
+
+    Layout = ehDono ? "~/Views/Shared/_LayoutPainel.cshtml" : "~/Views/Shared/_Layout.cshtml";
+
+    var e = Model.Estabelecimento;
+    string local = e == null ? "" : $"{e.Logradouro}, {e.Numero} - {e.Bairro}, {e.Cidade}/{e.Estado} - CEP {e.Cep}";
+
+    string CorStatus(StatusAnuncio s)
+    {
+        if (s == StatusAnuncio.Ativo) return "success";
+        if (s == StatusAnuncio.Doado) return "primary";
+        if (s == StatusAnuncio.Vencido) return "secondary";
+        return "danger";
+    }
+
+    string TextoRegra(RegraRetiradaAnuncio r)
+    {
+        if (r == RegraRetiradaAnuncio.CPF) return "Apresentar CPF";
+        if (r == RegraRetiradaAnuncio.CadUnico) return "Apresentar CAD Único";
+        return "Sem exigência";
+    }
+}
+
+@if (Model.Status != StatusAnuncio.Ativo)
+{
+    <div class="alert alert-warning">Este anúncio não está mais disponível.</div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="row g-4">
+
+            <div class="col-md-5">
+                @if (!string.IsNullOrEmpty(Model.ImagemCaminho))
+                {
+                    <img src="@Model.ImagemCaminho" alt="@Model.Nome"
+                         class="w-100 rounded object-fit-cover" style="max-height:360px;" />
+                }
+                else
+                {
+                    <div class="bg-light rounded w-100" style="height:260px;"></div>
+                }
+            </div>
+
+            <div class="col-md-7">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="fw-bold mb-0">@Model.Nome</h3>
+                    <span class="@("badge text-bg-" + CorStatus(Model.Status))">@Model.Status</span>
+                </div>
+
+                <dl class="row mb-3">
+                    <dt class="col-sm-5">Categoria</dt>
+                    <dd class="col-sm-7">@Model.Categoria</dd>
+
+                    <dt class="col-sm-5">Quantidade disponível</dt>
+                    <dd class="col-sm-7">@Model.Quantidade un.</dd>
+
+                    <dt class="col-sm-5">Por beneficiário</dt>
+                    <dd class="col-sm-7">@Model.QuantidadePorBeneficiario un.</dd>
+
+                    <dt class="col-sm-5">Vencimento</dt>
+                    <dd class="col-sm-7">@Model.DataVencimento.ToString("dd/MM/yyyy")</dd>
+                </dl>
+
+                <div class="border rounded p-3 bg-light">
+                    <h6 class="fw-bold text-uppercase small mb-2">Informações de retirada</h6>
+                    <div><strong>Estabelecimento:</strong> @e?.NomeEstabelecimento</div>
+                    <div><strong>Local:</strong> @local</div>
+                    <div><strong>Regra de retirada:</strong> @TextoRegra(Model.RegraRetirada)</div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Observacoes))
+                {
+                    <div class="mt-3">
+                        <h6 class="fw-bold text-uppercase small mb-1">Observações</h6>
+                        <p class="mb-0">@Model.Observacoes</p>
+                    </div>
+                }
+
+                <div class="mt-4 d-flex gap-2">
+                    @if (ehDono)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary">Meus anúncios</a>
+                        @if (Model.Status == StatusAnuncio.Ativo)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success">Editar</a>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

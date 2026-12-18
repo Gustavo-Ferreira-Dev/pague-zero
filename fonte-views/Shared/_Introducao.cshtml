@@ -1,0 +1,54 @@
+﻿@{
+    var automatica = !(User.Identity?.IsAuthenticated ?? false);
+}
+
+<div id="pzIntro" class="pz-intro" data-automatica="@(automatica ? "1" : "0")" hidden>
+    <button type="button" class="pz-intro-pular" id="introPular">Pular</button>
+
+    <div class="pz-intro-palco">
+        <div class="pz-intro-img ativa">
+            <img src="~/img/logo-pague-zero-animado.svg" alt="Pague Zero" class="pz-intro-logo" />
+        </div>
+        <div class="pz-intro-img">
+            <img src="~/img/intro/intro-2.svg" alt="" />
+        </div>
+        <div class="pz-intro-img">
+            <img src="~/img/intro/intro-3.svg" alt="" />
+        </div>
+    </div>
+
+    <div class="pz-intro-base">
+        <svg class="pz-intro-onda" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 30 C 80 0, 140 60, 220 30 S 350 5, 400 25 L400 60 L0 60 Z" fill="#03A057" />
+        </svg>
+        <svg class="pz-intro-onda-lateral" viewBox="0 0 60 400" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M30 0 C 0 80, 60 140, 30 220 S 5 350, 25 400 L60 400 L60 0 Z" fill="#03A057" />
+        </svg>
+
+        <div class="pz-intro-pontos">
+            <span class="pz-intro-ponto ativo"></span>
+            <span class="pz-intro-ponto"></span>
+            <span class="pz-intro-ponto"></span>
+        </div>
+
+        <div class="pz-intro-textos">
+            <div class="pz-intro-texto">
+                <h2>Bem-vindo ao Pague Zero</h2>
+                <p>Produtos próximos do vencimento, ainda próprios para uso, viram doação em vez de lixo.</p>
+            </div>
+            <div class="pz-intro-texto">
+                <h2>Encontre doações perto de você</h2>
+                <p>Mercados e drogarias parceiros anunciam o que têm disponível. É só escolher e adicionar ao carrinho.</p>
+            </div>
+            <div class="pz-intro-texto">
+                <h2>Retire com o código do carrinho</h2>
+                <p>Mostre o código no estabelecimento, retire seus produtos e avalie a doação. O custo é zero.</p>
+            </div>
+        </div>
+
+        <div class="pz-intro-botoes">
+            <button type="button" class="pz-intro-voltar" id="introVoltar">Voltar</button>
+            <button type="button" class="pz-intro-botao" id="introProximo">Próximo</button>
+        </div>
+    </div>
+</div>

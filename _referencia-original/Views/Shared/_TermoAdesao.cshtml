@@ -1,0 +1,87 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using PagueZero.Classes
+@inject PagueZero.Models.AppDbContext Db
+@inject IWebHostEnvironment Env
+
+@{
+    var termoPendente = false;
+    var mestrePendente = false;
+
+    if (User.IsInRole("Estabelecimento") && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
+    {
+        var dados = await Db.Estabelecimentos
+            .Where(e => e.Id == id)
+            .Select(e => new { e.TermoAceitoVersao, e.CodigoMestreDefinido })
+            .FirstOrDefaultAsync();
+
+        if (dados != null)
+        {
+            termoPendente = dados.TermoAceitoVersao != TermoAdesao.Versao;
+            mestrePendente = !dados.CodigoMestreDefinido;
+        }
+    }
+}
+
+<partial name="_AvisoInatividade" />
+
+@if (termoPendente || mestrePendente)
+{
+    <link rel="stylesheet" href="~/css/denuncias.css" asp-append-version="true" />
+}
+
+@if (mestrePendente)
+{
+    <div id="codigoMestre" class="pz-termo-fundo" role="dialog" aria-modal="true" aria-labelledby="mestreTitulo">
+        <div class="pz-termo-caixa">
+            <h4 id="mestreTitulo">Código mestre</h4>
+
+            <div id="mestrePasso1">
+                <p class="pz-mestre-texto">Você pode exigir um código mestre, além da senha atual, para excluir este estabelecimento.</p>
+                <p class="pz-mestre-aviso">O código é único e não poderá ser trocado depois. Se você ativar essa opção, não será possível excluir a conta sem ele.</p>
+
+                <div class="pz-termo-botoes">
+                    <button type="button" id="mestreDispensar" class="pz-termo-baixar">Não usar código mestre</button>
+                    <button type="button" id="mestreExigir" class="pz-termo-aceitar">Exigir código mestre</button>
+                </div>
+            </div>
+
+            <div id="mestrePasso2" hidden>
+                <p class="pz-mestre-texto">Este é o seu código mestre. Guarde-o em um lugar seguro.</p>
+                <div id="mestreCodigo" class="pz-mestre-codigo"></div>
+
+                <div class="pz-termo-botoes">
+                    <button type="button" id="mestreCopiar" class="pz-termo-baixar">Copiar</button>
+                    <button type="button" id="mestreMostrar" class="pz-termo-baixar">Mostrar tudo</button>
+                </div>
+
+                <p class="pz-mestre-aviso">Ele é único, não poderá ser trocado e, sem ele, não é possível excluir a conta. Copie ou mostre o código para continuar.</p>
+
+                <div class="pz-termo-botoes">
+                    <button type="button" id="mestreProximo" class="pz-termo-aceitar" disabled>Próximo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/codigo-mestre.js" asp-append-version="true"></script>
+}
+
+@if (termoPendente)
+{
+    <div id="termoAdesao" class="pz-termo-fundo" style="@(mestrePendente ? "display:none" : "")" role="dialog" aria-modal="true" aria-labelledby="termoTitulo">
+        <div class="pz-termo-caixa">
+            <h4 id="termoTitulo">Termo de Adesão</h4>
+            <p class="pz-termo-data">Última atualização: @TermoAdesao.DataAtualizacao.ToString("dd/MM/yyyy")</p>
+
+            <div class="pz-termo-texto">@Html.Raw(TermoAdesao.LerTexto(Env))</div>
+
+            <div class="pz-termo-botoes">
+                <a asp-controller="Termo" asp-action="Baixar" class="pz-termo-baixar">Baixar termo</a>
+                <button type="button" id="termoAceitar" class="pz-termo-aceitar">Eu aceito</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/termo.js" asp-append-version="true"></script>
+}

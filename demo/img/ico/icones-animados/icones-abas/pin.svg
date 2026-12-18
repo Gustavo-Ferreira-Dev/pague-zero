@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<style>
+svg{overflow:visible}.pn{transform-box:fill-box}
+.pn-pino{animation:pnPulo 1.8s ease-in-out infinite}
+.pn-sombra{transform-origin:50% 50%;animation:pnSombra 1.8s ease-in-out infinite}
+@keyframes pnPulo{0%,100%{transform:translateY(0)}40%{transform:translateY(-3px)}60%{transform:translateY(0)}72%{transform:translateY(-.8px)}}
+@keyframes pnSombra{0%,100%{transform:scale(1);opacity:.3}40%{transform:scale(.55);opacity:.12}}
+</style>
+<ellipse class="pn pn-sombra" cx="12" cy="22.4" rx="3.2" ry=".7" fill="currentColor" stroke="none"/><g class="pn pn-pino"><path d="M12 21.5s-6.8-5.9-6.8-11.2a6.8 6.8 0 1 1 13.6 0C18.8 15.6 12 21.5 12 21.5z"/><circle cx="12" cy="10.3" r="2.6"/></g>
+</svg>

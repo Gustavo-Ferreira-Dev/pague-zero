@@ -1,0 +1,19 @@
+﻿@media (max-width: 767.98px) {
+    .pz-rolagem {
+        position: sticky;
+        z-index: 20;
+        background-color: #f8f9fa;
+        transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+    }
+
+    .pz-rolagem-oculto {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-100%);
+    }
+
+    body.dark-mode .pz-rolagem {
+        background-color: #121212;
+    }
+}

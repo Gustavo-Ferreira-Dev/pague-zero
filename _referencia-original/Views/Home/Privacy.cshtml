@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Privacidade";
+    Layout = User.IsInRole("Estabelecimento") ? "_LayoutPainel" : "_Layout";
+}
+
+<div class="mx-auto py-3" style="max-width:720px;">
+    <h2 class="mb-3">Política de Privacidade</h2>
+    <partial name="_Privacidade" />
+</div>

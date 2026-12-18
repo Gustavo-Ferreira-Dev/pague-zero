@@ -1,0 +1,75 @@
+﻿@using PagueZero.Web.Models
+@model Anuncio
+
+@{
+    var dias = (Model.DataVencimento.Date - DateTime.Today).Days;
+    var prazo = dias <= 5 ? "vermelho" : dias <= 10 ? "laranja" : dias <= 30 ? "amarelo" : "verde";
+    var textoSelo = dias < 0 ? "Vencido" : dias == 0 ? "Vence hoje" : dias == 1 ? "Vence amanhã" : "Vence em " + dias + " dias";
+    var ativo = Model.Status == StatusAnuncio.Ativo;
+
+    var regra = (int)Model.RegraRetirada;
+    var nomes = new List<string>();
+
+    if ((regra & 1) == 1) nomes.Add("CPF");
+    if ((regra & 2) == 2) nomes.Add("CadÚnico");
+    if ((regra & 4) == 4) nomes.Add("Receita");
+
+    var textoRegra = nomes.Count > 0 ? string.Join(", ", nomes) : "Nenhum";
+}
+
+<div class="pz-an-form">
+    <form id="formInativarAnuncio" asp-controller="Anuncios" asp-action="Inativar" asp-route-id="@Model.Id" method="post"></form>
+
+    <div class="pz-an-card pz-an-curvo">
+        <div class="pz-an-conjunto">
+            <div class="pz-an-foto" style="cursor:default;">
+                @if (!string.IsNullOrEmpty(Model.ImagemCaminho))
+                {
+                    <img src="@Model.ImagemCaminho" alt="@Model.Nome" />
+                }
+                else
+                {
+                    <span>Sem foto</span>
+                }
+            </div>
+
+            <div class="pz-an-corpo">
+                <h4 class="pz-an-nome-fixo">@Model.Nome</h4>
+                <p class="pz-an-estab">@User.Identity?.Name</p>
+
+                <div class="pz-an-dados">
+                    <div class="pz-an-dado"><strong>Categoria:</strong><span>@Model.Categoria</span></div>
+                    <div class="pz-an-dado"><strong>Requer:</strong><span>@textoRegra</span></div>
+                    <div class="pz-an-dado"><strong>Disponível:</strong><span>@Model.Quantidade</span></div>
+                    <div class="pz-an-dado"><strong>Quant. por cliente:</strong><span>@Model.QuantidadePorBeneficiario</span></div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Observacoes))
+                {
+                    <p class="pz-an-rotulo">Observações:</p>
+                    <p class="pz-an-texto-obs">@Model.Observacoes</p>
+                }
+
+                <div class="pz-an-validade pz-prazo-@prazo">
+                    <div class="pz-an-data"><span>@Model.DataVencimento.ToString("dd/MM/yyyy")</span></div>
+                    <span class="badge rounded-pill">@textoSelo</span>
+                </div>
+
+                @if (ativo)
+                {
+                    <div class="pz-an-botoes" style="margin-top:14px;">
+                        <button type="submit" form="formInativarAnuncio" class="pz-an-botao pz-an-laranja" data-confirmar data-confirmar-titulo="Inativar anúncio?" data-confirmar-texto="@($"Deseja inativar o anúncio {Model.Nome}? Ele deixa de aparecer para os beneficiários e pode ser reativado em Inativos.")" data-confirmar-botao="Sim, inativar">
+                            <img src="~/img/ico/icones-estaticos/icones-abas/cancelar-anuncio.svg" alt="" width="22" height="22" />
+                            <span>Inativar</span>
+                        </button>
+
+                        <a asp-controller="Anuncios" asp-action="Index" asp-route-id="@Model.Id" asp-route-editar="true" asp-route-abrir="true" class="pz-an-botao pz-an-verde">
+                            <img src="~/img/ico/icones-estaticos/icones-abas/editar-anuncio.svg" alt="" width="22" height="22" />
+                            <span>Editar</span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

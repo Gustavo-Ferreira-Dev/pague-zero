@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<style>
+svg{overflow:visible}.pf{transform-box:fill-box}
+.pf-anel{stroke-dasharray:10;animation:pfAnel 2.8s ease-in-out infinite}
+.pf-cabeca{transform-origin:50% 100%;animation:pfCabeca 2.8s ease-in-out infinite}
+.pf-corpo{transform-origin:50% 100%;animation:pfCorpo 2.8s ease-in-out infinite}
+@keyframes pfAnel{0%{stroke-dashoffset:10}35%,to{stroke-dashoffset:0}}
+@keyframes pfCabeca{0%,40%,to{transform:translateY(0)}55%{transform:translateY(-1.6px)}70%{transform:translateY(.4px)}}
+@keyframes pfCorpo{0%,40%,to{transform:scaleX(1)}55%{transform:scaleX(1.1)}70%{transform:scaleX(.97)}}
+</style>
+<circle class="pf-anel" pathLength="10" cx="12" cy="12" r="9.5"/><circle class="pf pf-cabeca" cx="12" cy="10" r="3"/><path class="pf pf-corpo" d="M6.3 18.4c1.2-2.3 3.3-3.4 5.7-3.4s4.5 1.1 5.7 3.4"/>
+</svg>

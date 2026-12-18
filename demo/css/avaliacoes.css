@@ -1,0 +1,365 @@
+﻿.pz-notificacao[data-destino] {
+    cursor: pointer;
+}
+
+.pz-doa-comentario {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.pz-doa-comentario-campo {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 30px;
+    outline: none;
+    background-color: #ffffff;
+    color: #333333;
+}
+
+    .pz-doa-comentario-campo[readonly] {
+        background-color: rgba(255, 255, 255, 0.75);
+    }
+
+.pz-doa-comentario-lixeira,
+.pz-doa-comentario-lapis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+    .pz-doa-comentario-lixeira:hover,
+    .pz-doa-comentario-lapis:hover {
+        background-color: rgba(255, 255, 255, 0.4);
+    }
+
+.pz-loja-ver-avaliacoes {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #03a057;
+    font-weight: 600;
+}
+
+    .pz-loja-ver-avaliacoes:hover {
+        text-decoration: underline;
+    }
+
+.pz-av-area {
+    padding: 16px;
+}
+
+.pz-av {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+}
+
+.pz-av-minha,
+.pz-av-resumo,
+.pz-av-item {
+    padding: 14px 16px;
+    border: 1px solid #e4e4e4;
+    border-radius: 24px;
+    background-color: #ffffff;
+}
+
+.pz-av-minha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.pz-av-minha-titulo {
+    font-weight: 700;
+    color: #12261b;
+}
+
+.pz-av-estrelas {
+    display: flex;
+    gap: 2px;
+}
+
+.pz-av-estrela {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #d1d5db;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+    .pz-av-estrela.ativa {
+        color: #f5b700;
+    }
+
+.pz-av-minha:not(.editando) .pz-av-estrela {
+    pointer-events: none;
+}
+
+.pz-av-editar {
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 30px;
+    background-color: #e6f6ed;
+    color: #03a057;
+    font-weight: 600;
+}
+
+.pz-av-linha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+    .pz-av-linha:last-child {
+        margin-bottom: 0;
+    }
+
+.pz-av-rotulo {
+    width: 36px;
+    color: #555555;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pz-av-barra {
+    flex: 1;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 5px;
+    background-color: #e9ecea;
+}
+
+.pz-av-barra-cheia {
+    height: 100%;
+    border-radius: 5px;
+    background-color: #f5b700;
+}
+
+.pz-av-qtd {
+    width: 32px;
+    text-align: right;
+    color: #555555;
+}
+
+.pz-av-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pz-av-lista-titulo {
+    padding-left: 4px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #12261b;
+}
+
+.pz-av-vazio {
+    margin: 8px 0;
+    text-align: center;
+    color: #777777;
+}
+
+.pz-av-item.minha {
+    border-color: #03a057;
+}
+
+.pz-av-item-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: #12261b;
+}
+
+.pz-av-nota {
+    color: #f5b700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.pz-av-texto {
+    margin: 6px 0 4px;
+    color: #444444;
+    overflow-wrap: anywhere;
+}
+
+.pz-av-data {
+    color: #888888;
+}
+
+.pz-av-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.pz-av-reacao {
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 30px;
+    background-color: #f1f1f1;
+    color: #555555;
+    font-size: 0.85rem;
+}
+
+    .pz-av-reacao.ativa {
+        background-color: #03a057;
+        color: #ffffff;
+    }
+
+.pz-av-contagem {
+    font-size: 0.85rem;
+    color: #777777;
+}
+
+.pz-av-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #03a057;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.pz-av-resposta {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background-color: #f1f6f3;
+    color: #444444;
+}
+
+    .pz-av-resposta p {
+        margin: 4px 0;
+    }
+
+.pz-av-responder,
+.pz-av-edicao {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.pz-av-campo {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid #d9dfdc;
+    border-radius: 30px;
+    outline: none;
+    background-color: #ffffff;
+    color: #333333;
+}
+
+    .pz-av-campo:focus {
+        border-color: #03a057;
+    }
+
+.pz-av-enviar-resposta,
+.pz-av-salvar-comentario {
+    padding: 0 16px;
+    border: 0;
+    border-radius: 30px;
+    background-color: #03a057;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+body.dark-mode .pz-av-minha,
+body.dark-mode .pz-av-resumo,
+body.dark-mode .pz-av-item {
+    border-color: #3c3c3c;
+    background-color: #2a2a2a;
+}
+
+    body.dark-mode .pz-av-item.minha {
+        border-color: #03a057;
+    }
+
+body.dark-mode .pz-av-minha-titulo,
+body.dark-mode .pz-av-lista-titulo,
+body.dark-mode .pz-av-item-topo {
+    color: #f1f1f1;
+}
+
+body.dark-mode .pz-av-rotulo,
+body.dark-mode .pz-av-qtd,
+body.dark-mode .pz-av-texto {
+    color: #dddddd;
+}
+
+body.dark-mode .pz-av-barra {
+    background-color: #3c3c3c;
+}
+
+body.dark-mode .pz-av-estrela {
+    color: #555555;
+}
+
+    body.dark-mode .pz-av-estrela.ativa {
+        color: #f5b700;
+    }
+
+body.dark-mode .pz-av-editar {
+    background-color: #1b3a2a;
+    color: #6ee7b7;
+}
+
+body.dark-mode .pz-av-reacao {
+    background-color: #383838;
+    color: #eeeeee;
+}
+
+    body.dark-mode .pz-av-reacao.ativa {
+        background-color: #03a057;
+        color: #ffffff;
+    }
+
+body.dark-mode .pz-av-contagem,
+body.dark-mode .pz-av-data,
+body.dark-mode .pz-av-vazio {
+    color: #bbbbbb;
+}
+
+body.dark-mode .pz-av-resposta {
+    background-color: #1f2f27;
+    color: #dddddd;
+}
+
+body.dark-mode .pz-av-campo {
+    border-color: #3c3c3c;
+    background-color: #1e1e1e;
+    color: #f1f1f1;
+}
+
+body.dark-mode .pz-doa-comentario-campo {
+    background-color: #1e1e1e;
+    color: #f1f1f1;
+}
+
+    body.dark-mode .pz-doa-comentario-campo[readonly] {
+        background-color: #2a2a2a;
+    }

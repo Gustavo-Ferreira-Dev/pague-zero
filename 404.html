@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pague Zero</title>
+    <style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#03A057;color:#fff;text-align:center;padding:1rem}a{color:#fff}</style>
+</head>
+<body>
+    <p id="msg">Carregando…</p>
+    <script>
+        (function () {
+            var partes = location.pathname.split('/');
+            var noRaiz = partes[1] === 'demo';
+            var raiz = noRaiz ? '/' : '/' + partes[1] + '/';
+            var indice = noRaiz ? 2 : 3;
+            var ehDemo = noRaiz ? partes[1] === 'demo' : partes[2] === 'demo';
+            var jaTentou = Date.now() - Number(sessionStorage.getItem('pz-404') || 0) < 15000;
+            if (ehDemo && !jaTentou) {
+                sessionStorage.setItem('pz-404', String(Date.now()));
+                var resto = partes.slice(indice).join('/') + location.search + location.hash;
+                location.replace(raiz + 'demo/?ir=' + encodeURIComponent(resto));
+                return;
+            }
+            document.getElementById('msg').innerHTML = 'Página não encontrada. <a href="' + raiz + '">Voltar ao início</a>';
+        })();
+    </script>
+</body>
+</html>

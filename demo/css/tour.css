@@ -1,0 +1,156 @@
+﻿.pz-tour-fundo {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2000;
+    background-color: transparent;
+}
+
+    .pz-tour-fundo.pz-tour-escuro {
+        background-color: rgba(0, 0, 0, 0.65);
+    }
+
+.pz-tour-destaque {
+    position: fixed;
+    z-index: 2001;
+    border: 3px solid #03a057;
+    border-radius: 18px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+.pz-tour-espaco {
+    width: 1px;
+    height: 0;
+    pointer-events: none;
+}
+
+.pz-tour-balao {
+    position: fixed;
+    z-index: 2002;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    padding: 18px 20px;
+    overflow-y: auto;
+    border-radius: 24px;
+    background-color: #ffffff;
+    color: #222222;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+    .pz-tour-balao.pz-tour-central {
+        top: 50%;
+        left: 50%;
+        width: 420px;
+        text-align: center;
+        transform: translate(-50%, -50%);
+    }
+
+    .pz-tour-balao.pz-tour-base {
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+    }
+
+        .pz-tour-balao.pz-tour-base.pz-tour-topo {
+            top: 12px;
+            bottom: auto;
+        }
+
+.pz-tour-logo {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 8px;
+}
+
+.pz-tour-contador {
+    margin: 0 0 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #03a057;
+}
+
+.pz-tour-titulo {
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.pz-tour-texto {
+    margin: 0 0 16px;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.pz-tour-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.pz-tour-central .pz-tour-acoes {
+    justify-content: center;
+}
+
+.pz-tour-direita {
+    display: flex;
+    gap: 8px;
+}
+
+.pz-tour-botao {
+    padding: 8px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.pz-tour-principal {
+    background-color: #03a057;
+    border-color: #03a057;
+    color: #ffffff;
+}
+
+    .pz-tour-principal:hover {
+        background-color: #028a4a;
+    }
+
+.pz-tour-secundario {
+    background-color: transparent;
+    border-color: #c9c9c9;
+    color: #444444;
+}
+
+.pz-tour-sair {
+    padding-left: 4px;
+    padding-right: 4px;
+    background-color: transparent;
+    color: #dc3545;
+}
+
+body.dark-mode .pz-tour-balao {
+    background-color: #2b2b2b;
+    color: #eeeeee;
+    border: 1px solid #3c3c3c;
+}
+
+body.dark-mode .pz-tour-secundario {
+    border-color: #555555;
+    color: #eeeeee;
+}
+
+body.dark-mode .pz-tour-sair {
+    color: #ff6b78;
+}
+
+body.dark-mode .pz-tour-destaque {
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.75);
+}

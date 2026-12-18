@@ -1,0 +1,49 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+@{
+    var mostrar = false;
+    var ehEstabelecimento = User.IsInRole("Estabelecimento");
+    var ehBeneficiario = User.IsInRole("Beneficiario");
+
+    if ((ehEstabelecimento || ehBeneficiario) && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idPerfil))
+    {
+        var tipo = ehEstabelecimento ? Inatividade.TipoEstabelecimento : Inatividade.TipoBeneficiario;
+
+        var visto = await Db.Inatividades
+            .AsNoTracking()
+            .Where(i => i.Tipo == tipo && i.PerfilId == idPerfil)
+            .Select(i => i.AvisoVisto)
+            .FirstOrDefaultAsync();
+
+        mostrar = !visto;
+    }
+}
+
+@if (mostrar)
+{
+    <link rel="stylesheet" href="~/css/denuncias.css" asp-append-version="true" />
+
+    <div id="avisoInatividade" class="pz-termo-fundo" style="z-index:3100" role="dialog" aria-modal="true" aria-labelledby="avisoInatividadeTitulo">
+        <div class="pz-termo-caixa">
+            <h4 id="avisoInatividadeTitulo">Perfis inativos</h4>
+
+            <p class="pz-mestre-texto">Perfis inativos por 1 ano são excluídos automaticamente, junto com todos os dados.</p>
+
+            @if (ehEstabelecimento)
+            {
+                <p class="pz-mestre-aviso">Você pode alterar esse tempo para 3 ou 6 meses em Ajustes &gt; Privacidade.</p>
+            }
+
+            <input type="hidden" id="avisoInatividadeToken" value="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+
+            <div class="pz-termo-botoes">
+                <button type="button" id="avisoInatividadeOk" class="pz-termo-aceitar">Entendi</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/aviso-inatividade.js" asp-append-version="true"></script>
+}

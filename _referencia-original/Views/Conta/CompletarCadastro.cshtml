@@ -1,0 +1,190 @@
+﻿@model PagueZero.Web.Models.Estabelecimento
+
+@{
+    ViewData["Title"] = "Completar cadastro";
+    var tipo = ViewData["Tipo"] as string;
+    var nome = ViewData["NomeGoogle"] as string;
+    var email = ViewData["EmailGoogle"] as string;
+    var foto = ViewData["FotoGoogle"] as string;
+    var latitudeTexto = ViewData["LatitudeTexto"] as string ?? "";
+    var longitudeTexto = ViewData["LongitudeTexto"] as string ?? "";
+}
+
+<div id="completarGoogle" class="d-none mx-auto py-4 px-3" style="max-width:420px;">
+    <div class="text-center mb-3">
+        @if (!string.IsNullOrEmpty(foto))
+        {
+            <img src="@foto" referrerpolicy="no-referrer" alt="Foto do Google" class="rounded-circle mb-2" style="width:72px;height:72px;object-fit:cover;" />
+        }
+        <h4 class="Font1 mb-0">@nome</h4>
+        <small class="text-muted">@email</small>
+    </div>
+
+    @if (tipo == "beneficiario")
+    {
+        <p class="text-center text-muted">Escolha um nome de usuário para concluir seu cadastro.</p>
+
+        <form asp-controller="Conta" asp-action="CompletarBeneficiario" method="post">
+            <div class="form-group">
+                <label for="g_nomeUsuario" class="control-label">Nome de usuário</label>
+                <input id="g_nomeUsuario" name="nomeUsuario" class="form-control Camp_Login" />
+                @Html.ValidationMessage("nomeUsuario", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group d-flex align-items-center justify-content-center mt-3">
+                <input type="submit" value="Concluir cadastro" class="btn btn-success BotaoVerde" />
+            </div>
+        </form>
+    }
+    else if (tipo == "estabelecimento")
+    {
+        <p class="text-center text-muted">Preencha os dados do estabelecimento que o Google não informa.</p>
+
+        <form asp-controller="Conta" asp-action="CompletarEstabelecimento" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group d-flex flex-column align-items-center">
+                <span class="control-label">Perfil</span>
+
+                <div class="toggle-perfil-container">
+                    <input type="radio" asp-for="Perfil" value="0" id="g_perfil_mercado" class="perfil-radio" />
+                    <label for="g_perfil_mercado" class="perfil-label">Mercado</label>
+
+                    <input type="radio" asp-for="Perfil" value="1" id="g_perfil_drogaria" class="perfil-radio" />
+                    <label for="g_perfil_drogaria" class="perfil-label">Drogaria</label>
+                </div>
+
+                <span asp-validation-for="Perfil" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="g_NomeEstabelecimento" class="control-label">Nome do Estabelecimento</label>
+                <input asp-for="NomeEstabelecimento" id="g_NomeEstabelecimento" class="form-control Camp_Login" />
+                <span asp-validation-for="NomeEstabelecimento" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="g_CNPJ" class="control-label">CNPJ</label>
+                <input asp-for="CNPJ" id="g_CNPJ" type="text" maxlength="18" oninput="mascaraCNPJ(this)" class="form-control Camp_Login" />
+                <span asp-validation-for="CNPJ" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="g_Telefone" class="control-label">Telefone</label>
+                <input asp-for="Telefone" id="g_Telefone" type="tel" maxlength="15" required
+                       oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11).replace(/^(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2')"
+                       class="form-control Camp_Login" />
+                <span asp-validation-for="Telefone" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-6 form-group">
+                    <label for="g_Cep" class="control-label">CEP</label>
+                    <input asp-for="Cep" id="g_Cep" type="text" maxlength="9" oninput="formatarCEP(this)" class="form-control Camp_Login" />
+                    <span asp-validation-for="Cep" class="text-danger"></span>
+                </div>
+
+                <div class="col-6 form-group">
+                    <label for="g_Numero" class="control-label">Número</label>
+                    <input asp-for="Numero" id="g_Numero" class="form-control Camp_Login" />
+                    <span asp-validation-for="Numero" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="g_Logradouro" class="control-label">Logradouro</label>
+                <input asp-for="Logradouro" id="g_Logradouro" class="form-control Camp_Login" />
+                <span asp-validation-for="Logradouro" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="g_Bairro" class="control-label">Bairro</label>
+                <input asp-for="Bairro" id="g_Bairro" class="form-control Camp_Login" />
+                <span asp-validation-for="Bairro" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-6 form-group">
+                    <label for="g_Cidade" class="control-label">Cidade</label>
+                    <input asp-for="Cidade" id="g_Cidade" class="form-control Camp_Login" />
+                    <span asp-validation-for="Cidade" class="text-danger"></span>
+                </div>
+
+                <div class="col-6 form-group">
+                    <label for="g_Estado" class="control-label">Estado</label>
+                    <select asp-for="Estado" id="g_Estado" class="form-control Camp_Login" asp-items="Html.GetEnumSelectList<PagueZero.Classes.Global.Estado>()">
+                        <option value="">Selecione...</option>
+                    </select>
+                    <span asp-validation-for="Estado" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="control-label">Localização</label>
+                <button type="button" class="btn btn-outline-success rounded-pill d-block mb-2" data-usar-localizacao>Usar minha localização</button>
+                <small class="text-muted d-block mb-2" data-localizacao-status>Obrigatório. Use o botão ou digite as coordenadas.</small>
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <input name="latitudeTexto" value="@latitudeTexto" placeholder="Latitude" inputmode="decimal" required data-latitude class="form-control Camp_Login" />
+                    </div>
+                    <div class="col-6 mb-2">
+                        <input name="longitudeTexto" value="@longitudeTexto" placeholder="Longitude" inputmode="decimal" required data-longitude class="form-control Camp_Login" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group d-flex align-items-center justify-content-center mt-3">
+                <input type="submit" value="Concluir cadastro" class="btn btn-success BotaoVerde" />
+            </div>
+        </form>
+    }
+    else
+    {
+        <p class="text-center">Como você quer usar o Pague Zero?</p>
+
+        <a asp-action="CompletarCadastro" asp-route-tipo="beneficiario" class="btn btn-success BotaoVerde w-100 mb-2">Sou beneficiário</a>
+        <a asp-action="CompletarCadastro" asp-route-tipo="estabelecimento" class="btn btn-outline-success w-100">Sou estabelecimento</a>
+    }
+
+    <a asp-action="CancelarGoogle" class="d-flex align-items-center justify-content-center Link_Cinza mt-3">Cancelar</a>
+</div>
+
+<style>
+    body.pz-completar .pz-acesso-voltar {
+        display: none;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        (function () {
+            var corpo = document.querySelector('.pz-acesso-corpo');
+            var bloco = document.getElementById('completarGoogle');
+            var abrir = document.querySelector('.pz-abrir-acesso');
+            var usuario = document.querySelector('.pz-usuario');
+
+            if (!corpo || !bloco || !abrir || !usuario) {
+                bloco.classList.remove('d-none');
+                return;
+            }
+
+            document.body.classList.add('pz-completar');
+            document.body.classList.remove('pz-acesso-inicial');
+            corpo.setAttribute('data-etapa', 'formulario');
+
+            document.getElementById('vistaLogin').classList.add('d-none');
+            document.getElementById('vistaCadastro').classList.add('d-none');
+
+            corpo.appendChild(bloco);
+            bloco.classList.remove('d-none');
+
+            abrir.click();
+
+            new MutationObserver(function () {
+                if (!usuario.classList.contains('aberto')) {
+                    window.location.href = '@Url.Action("CancelarGoogle", "Conta")';
+                }
+            }).observe(usuario, { attributes: true, attributeFilter: ['class'] });
+        })();
+    </script>
+}

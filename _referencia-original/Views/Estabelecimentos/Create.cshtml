@@ -1,0 +1,224 @@
+@using System.Globalization
+@model PagueZero.Web.Models.Estabelecimento
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = null;
+    var latitudeTexto = ViewData["LatitudeTexto"] as string ?? Model?.Latitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+    var longitudeTexto = ViewData["LongitudeTexto"] as string ?? Model?.Longitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+}
+
+<style>
+    .pz-foto-linha {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 12px 0;
+        padding: 8px 14px;
+        border: 1px solid #dee2e6;
+        border-radius: 40px;
+        background-color: #ffffff;
+        color: #555555;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .pz-foto-circulo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background-color: #e9ecea;
+        background-position: center;
+        background-size: cover;
+        color: #8a8f8c;
+    }
+
+    .pz-foto-linha.com-foto .pz-foto-circulo svg {
+        display: none;
+    }
+
+    body.dark-mode .pz-foto-linha {
+        border-color: #555555;
+        background-color: #3f3f3f;
+        color: #eeeeee;
+    }
+
+    body.dark-mode .pz-foto-circulo {
+        background-color: #555555;
+    }
+</style>
+
+<div class="w-100 p-3">
+    <div class="text-center mb-4">
+        <img src="~/img/logo-pague-zero-animado.svg" alt="Logo Pague Zero" style="width:40px; height:40px;">
+        <h2 class="Font1 mt-2">Pague Zero</h2>
+
+        <h4 class="text-muted">Criar conta de Estabelecimento</h4>
+    </div>
+    <hr />
+    <div class="row d-flex align-items-center justify-content-center">
+        <div class="col-12 px-4">
+            <form asp-controller="Estabelecimentos" asp-action="Create" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group d-flex flex-column align-items-center">
+                    <label asp-for="Perfil" class="control-label"></label>
+
+                    <div class="toggle-perfil-container">
+                        <input type="radio" asp-for="Perfil" value="0" id="perfil_mercado" class="perfil-radio" checked />
+                        <label for="perfil_mercado" class="perfil-label">Mercado</label>
+
+                        <input type="radio" asp-for="Perfil" value="1" id="perfil_drogaria" class="perfil-radio" />
+                        <label for="perfil_drogaria" class="perfil-label">Drogaria</label>
+                    </div>
+
+                    <span asp-validation-for="Perfil" class="text-danger"></span>
+                </div>
+
+                <label class="pz-foto-linha" id="fotoEstabLinha" for="fotoEstabInput">
+                    <span class="pz-foto-circulo" id="fotoEstabCirculo">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" />
+                        </svg>
+                    </span>
+                    <span>Editar foto</span>
+                    <input type="file" name="Imagem" id="fotoEstabInput" accept=".png,.jpg,.jpeg" class="d-none" />
+                </label>
+
+                <script>
+                    (function () {
+                        var campo = document.getElementById('fotoEstabInput');
+                        var circulo = document.getElementById('fotoEstabCirculo');
+                        var linha = document.getElementById('fotoEstabLinha');
+
+                        if (!campo) {
+                            return;
+                        }
+
+                        campo.addEventListener('change', function () {
+                            var arquivo = campo.files[0];
+
+                            if (!arquivo) {
+                                return;
+                            }
+
+                            circulo.style.backgroundImage = 'url(' + URL.createObjectURL(arquivo) + ')';
+                            linha.classList.add('com-foto');
+                        });
+                    })();
+                </script>
+
+                <div class="form-group">
+                    <label asp-for="NomeEstabelecimento" class="control-label"></label>
+                    <input asp-for="NomeEstabelecimento" class="form-control Camp_Login" />
+                    <span asp-validation-for="NomeEstabelecimento" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CNPJ" class="control-label"></label>
+                    <input asp-for="CNPJ" type="text" maxlength="18" oninput="mascaraCNPJ(this)" class="form-control Camp_Login" />
+                    <span asp-validation-for="CNPJ" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Email" class="control-label"></label>
+                        <input asp-for="Email" class="form-control Camp_Login" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Telefone" class="control-label"></label>
+                        <input asp-for="Telefone" type="tel" maxlength="15" required
+                               oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11).replace(/^(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2')"
+                               class="form-control Camp_Login" />
+                        <span asp-validation-for="Telefone" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Cep" class="control-label">CEP</label>
+                        <input asp-for="Cep" type="text" maxlength="9" oninput="formatarCEP(this)" class="form-control Camp_Login" />
+                        <span asp-validation-for="Cep" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Numero" class="control-label"></label>
+                        <input asp-for="Numero" class="form-control Camp_Login" />
+                        <span asp-validation-for="Numero" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Logradouro" class="control-label"></label>
+                    <input asp-for="Logradouro" class="form-control Camp_Login" />
+                    <span asp-validation-for="Logradouro" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Bairro" class="control-label"></label>
+                    <input asp-for="Bairro" class="form-control Camp_Login" />
+                    <span asp-validation-for="Bairro" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Cidade" class="control-label"></label>
+                        <input asp-for="Cidade" class="form-control Camp_Login" />
+                        <span asp-validation-for="Cidade" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Estado" class="control-label"></label>
+                        <select asp-for="Estado" class="form-control Camp_Login" asp-items="Html.GetEnumSelectList<PagueZero.Classes.Global.Estado>()">
+                            <option value="">Selecione um Estado...</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label">Localização</label>
+                    <button type="button" class="btn btn-outline-success rounded-pill d-block mb-2" data-usar-localizacao>Usar minha localização</button>
+                    <small class="text-muted d-block mb-2" data-localizacao-status>Obrigatório. Use o botão ou digite as coordenadas.</small>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <input name="latitudeTexto" value="@latitudeTexto" placeholder="Latitude" inputmode="decimal" required data-latitude class="form-control Camp_Login" />
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <input name="longitudeTexto" value="@longitudeTexto" placeholder="Longitude" inputmode="decimal" required data-longitude class="form-control Camp_Login" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Senha" class="control-label"></label>
+                    <input asp-for="Senha" class="form-control Camp_Login" />
+                    <span asp-validation-for="Senha" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SenhaConfirmacao" class="control-label">Confirmar Senha</label>
+                    <input asp-for="SenhaConfirmacao" class="form-control Camp_Login" />
+                    <span asp-validation-for="SenhaConfirmacao" class="text-danger"></span>
+                </div>
+
+                <div class="form-group d-flex align-items-center justify-content-center mt-3">
+                    <input type="submit" value="Criar conta" class="btn btn-success BotaoVerde " />
+                </div>
+            </form>
+
+            <partial name="_BotaoGoogle" model='"estabelecimento"' />
+
+            <div class="mt-3">
+                <a href="#" data-mostrar-login class="d-flex align-items-center justify-content-center Link_Cinza">Cancelar</a>
+            </div>
+        </div>
+    </div>
+</div>

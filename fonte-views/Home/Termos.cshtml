@@ -1,0 +1,10 @@
+﻿@{
+    ViewData["Title"] = "Termo de Adesão";
+    Layout = User.IsInRole("Estabelecimento") ? "_LayoutPainel" : "_Layout";
+}
+
+<div class="mx-auto py-3" style="max-width:720px;">
+    <h2 class="mb-1">Termo de Adesão</h2>
+    <p class="text-muted">Última atualização: @FormatarData(TermoAdesao.Versao)</p>
+    <div>@HtmlString(TERMO_TEXTO)</div>
+</div>

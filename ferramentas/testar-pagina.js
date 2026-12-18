@@ -1,0 +1,26 @@
+const { chromium } = require('playwright');
+(async () => {
+    const browser = await chromium.launch();
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.route('**/cdnjs.cloudflare.com/**', r => r.abort());
+    const page = await ctx.newPage();
+    const erros = [];
+    page.on('pageerror', e => erros.push(e.message));
+    const base = 'http://localhost:8766/paguezero/';
+    await page.goto(base);
+    console.log('titulo:', await page.title());
+    console.log('links gh:', await page.evaluate(() => [...document.querySelectorAll('[data-gh]')].map(a => a.href).slice(0, 3)));
+    await page.screenshot({ path: '/tmp/pagina-desktop.png', fullPage: true });
+    const m = await ctx.newPage();
+    await m.setViewportSize({ width: 390, height: 800 });
+    await m.goto(base);
+    console.log('rolagem horizontal no celular:', await m.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+    await m.screenshot({ path: '/tmp/pagina-mobile.png' });
+    const d = await ctx.newPage();
+    d.on('pageerror', e => erros.push('demo: ' + e.message));
+    await d.goto(base + 'demo/Home/Termos');
+    await d.waitForTimeout(5000);
+    console.log('404 -> demo:', d.url(), '|', (await d.title()));
+    console.log('erros:', erros.filter(e => !e.includes('Notyf')).join(' | '));
+    await browser.close();
+})();

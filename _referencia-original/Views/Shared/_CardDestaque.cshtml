@@ -1,0 +1,34 @@
+﻿@model PagueZero.Web.Models.Anuncio
+
+@{
+    var dias = (Model.DataVencimento.Date - DateTime.Today).Days;
+    var cor = dias <= 5 ? "danger" : dias <= 10 ? "warning" : "success";
+    var texto = dias == 0 ? "Vence hoje" : dias == 1 ? "Vence amanhã" : "Vence em " + dias + " dias";
+}
+
+<div class="pz-destaque btn-detalhes-anuncio" data-id="@Model.Id">
+    @if (!string.IsNullOrEmpty(Model.ImagemCaminho))
+    {
+        <img src="@Model.ImagemCaminho" alt="@Model.Nome" class="pz-destaque-foto" />
+    }
+
+    <div class="pz-destaque-topo">
+        <div class="d-flex align-items-center gap-2">
+            <span class="pz-destaque-info">@Model.Quantidade<span class="pz-un"> un.</span></span>
+            @if (User.IsInRole("Beneficiario") || !(User.Identity?.IsAuthenticated ?? false))
+            {
+                <button type="button" class="pz-destaque-mais btn-adicionar-carrinho d-inline-flex align-items-center justify-content-center p-0" data-id="@Model.Id" aria-label="Adicionar ao carrinho">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                    </svg>
+                </button>
+            }
+        </div>
+        <span class="pz-destaque-info text-bg-@cor">@texto</span>
+    </div>
+
+    <div class="pz-destaque-base">
+        <div class="pz-destaque-loja">@Model.Estabelecimento.NomeEstabelecimento</div>
+        <div class="pz-destaque-nome">@Model.Nome</div>
+    </div>
+</div>

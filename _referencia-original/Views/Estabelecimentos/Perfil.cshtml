@@ -1,0 +1,134 @@
+@using PagueZero.Web.Models
+@model Estabelecimento
+
+@{
+    var ajax = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
+    ViewData["Title"] = Model.NomeEstabelecimento;
+    Layout = ajax ? null : (User.IsInRole("Estabelecimento") ? "_LayoutPainel" : "_Layout");
+
+    var anuncios = ViewData["Anuncios"] as IEnumerable<Anuncio> ?? Enumerable.Empty<Anuncio>();
+    var bannerUrl = ViewData["BannerUrl"] as string;
+    var endereco = $"{Model.Logradouro}, {Model.Numero} — {Model.Bairro}, {Model.Cidade}/{Model.Estado}";
+    var linkMapa = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString($"{Model.Logradouro}, {Model.Numero}, {Model.Bairro}, {Model.Cidade} - {Model.Estado}");
+    var linkTelefone = string.IsNullOrEmpty(Model.Telefone) ? "" : "tel:" + new string(Model.Telefone.Where(c => char.IsDigit(c) || c == '+').ToArray());
+
+    double? notaMedia = ViewData["NotaMedia"] != null ? Convert.ToDouble(ViewData["NotaMedia"]) : null;
+    var totalAvaliacoes = ViewData["TotalAvaliacoes"] != null ? Convert.ToInt32(ViewData["TotalAvaliacoes"]) : 0;
+    var estrelasCheias = notaMedia.HasValue ? (int)Math.Round(notaMedia.Value) : 0;
+}
+
+<div id="popupEstabelecimento" class="pz-loja-popup" data-pagina="@(ajax ? "0" : "1")">
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/avaliacoes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/popups.css" asp-append-version="true" />
+
+    <div class="pz-loja-janela" role="dialog" aria-modal="true" aria-label="@Model.NomeEstabelecimento">
+        <div class="pz-loja-acoes">
+            @if (User.IsInRole("Beneficiario"))
+            {
+                @Html.AntiForgeryToken()
+                <button type="button" class="pz-loja-denunciar" data-id="@Model.Id" aria-label="Denunciar estabelecimento" title="Denunciar estabelecimento">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M14.778.085A.5.5 0 0 1 15 .5V8a.5.5 0 0 1-.314.464L14.5 8l.186.464-.003.001-.006.003-.023.009a12 12 0 0 1-.397.15c-.264.095-.631.223-1.047.35-.816.252-1.879.523-2.71.523-.847 0-1.548-.28-2.158-.525l-.028-.01C7.68 8.71 7.14 8.5 6.5 8.5c-.7 0-1.638.23-2.437.477A20 20 0 0 0 3 9.342V15.5a.5.5 0 0 1-1 0V.5a.5.5 0 0 1 1 0v.282c.226-.079.496-.17.79-.26C4.606.272 5.67 0 6.5 0c.84 0 1.524.277 2.121.519l.043.018C9.286.788 9.828 1 10.5 1c.7 0 1.638-.23 2.437-.477a20 20 0 0 0 1.349-.476l.019-.007.004-.002h.001" />
+                    </svg>
+                </button>
+            }
+            <button type="button" class="pz-loja-fechar btn-fechar-loja" aria-label="Fechar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="pz-loja-rolagem">
+            <div class="pz-loja-capa">
+                @if (!string.IsNullOrEmpty(bannerUrl))
+                {
+                    <img src="@bannerUrl" alt="Foto de @Model.NomeEstabelecimento" />
+                }
+                else
+                {
+                    <div class="pz-loja-capa-vazia">
+                        <img src="~/img/ico/icones-estaticos/icones-abas/loja-produtos.svg" alt="" style="width:72px;height:72px;opacity:.6;" />
+                    </div>
+                }
+            </div>
+
+            <div class="pz-loja-info">
+                <h2 class="pz-loja-titulo">@Model.NomeEstabelecimento</h2>
+
+                <div class="pz-loja-nota">
+                    @if (notaMedia.HasValue)
+                    {
+                        <span class="pz-loja-estrelas" aria-label="Nota @notaMedia.Value.ToString("0.0") de 5">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                @(i <= estrelasCheias ? "★" : "☆")
+                            }
+                        </span>
+                        <button type="button" class="pz-loja-ver-avaliacoes">Ver avaliações</button>
+                    }
+                    else
+                    {
+                        <span>Ainda sem avaliações</span>
+                    }
+                </div>
+
+                <p class="pz-loja-endereco"><a href="@linkMapa" target="_blank" rel="noopener">@endereco</a></p>
+
+                @if (!string.IsNullOrEmpty(Model.Telefone))
+                {
+                    <p class="pz-loja-telefone">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
+                        </svg>
+                        <a href="@linkTelefone">@Model.Telefone</a>
+                    </p>
+                }
+            </div>
+
+            <div class="pz-loja-anuncios">
+                @if (!anuncios.Any())
+                {
+                    <p class="pz-loja-vazio">Este estabelecimento não tem anúncios disponíveis no momento.</p>
+                }
+                else
+                {
+                    <div class="grade-anuncios">
+                        @foreach (var anuncio in anuncios)
+                        {
+                            <div class="col" data-busca="@($"{anuncio.Nome} {anuncio.Categoria}".ToLowerInvariant())">
+                                <partial name="_CardAnuncio" model="anuncio" />
+                            </div>
+                        }
+                    </div>
+                    <p id="lojaSemResultado" class="pz-loja-vazio d-none">Nenhum anúncio encontrado.</p>
+                }
+            </div>
+
+            <div id="quadroAvaliacoes" class="pz-av-area d-none" data-id="@Model.Id"></div>
+        </div>
+
+        <div class="pz-loja-busca">
+            <button type="button" class="pz-loja-busca-botao pz-loja-voltar btn-fechar-loja" aria-label="Voltar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                </svg>
+                <span>Voltar</span>
+            </button>
+            <input type="search" id="buscaLoja" class="pz-loja-busca-campo" placeholder="Buscar nesta loja" autocomplete="off" />
+            <button type="button" class="pz-loja-busca-botao btn-buscar-loja" aria-label="Pesquisar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (!ajax)
+{
+    <script src="~/js/painel-anuncio.js" asp-append-version="true"></script>
+    <script src="~/js/avaliacoes.js" asp-append-version="true"></script>
+}

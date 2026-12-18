@@ -1,0 +1,46 @@
+@model PagueZero.Web.Models.Estabelecimento
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="login-conteudo w-100 px-4">
+    <div class="text-center mb-3">
+        <img src="~/img/logo-pague-zero-animado.svg" alt="Logo Pague Zero" style="width:40px;height:40px;" />
+        <h2 class="Font1 mt-2 mb-0">Pague Zero</h2>
+        <h4 class="Font2">Doe antes de vencer.</h4>
+    </div>
+
+    <form id="formLogin" asp-controller="Estabelecimentos" asp-action="Login" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group FontCinza">
+            <label asp-for="Email" class="control-label"></label>
+            <input asp-for="Email" class="form-control Camp_Login" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="form-group FontCinza mt-2">
+            <label asp-for="Senha" class="control-label"></label>
+            <input asp-for="Senha" type="password" class="form-control Camp_Login" />
+            <span asp-validation-for="Senha" class="text-danger"></span>
+        </div>
+
+        @if (ViewBag.Message != null)
+        {
+            <p class="text-danger text-center small mt-3 mb-0">@ViewBag.Message</p>
+        }
+
+        <div class="form-group d-flex justify-content-center">
+            <input type="submit" value="Entrar" class="btn btn-success mt-3 BotaoVerde" />
+        </div>
+    </form>
+
+    @if (!(User.Identity?.IsAuthenticated ?? false))
+    {
+        <p class="d-flex align-items-center justify-content-center mt-3 mb-0">
+            Ainda não tem conta?
+            <a href="#offcanvasCriarConta" data-bs-toggle="offcanvas" class="Link_verde ms-1">Criar conta</a>
+        </p>
+    }
+</div>

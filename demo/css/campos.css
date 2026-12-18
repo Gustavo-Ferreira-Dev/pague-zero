@@ -1,0 +1,62 @@
+﻿.Camp_Login {
+    border-radius: 30px;
+    background-color: #f2f2f2;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    display: block !important;
+    -moz-appearance: textfield;
+}
+
+    .Camp_Login:focus {
+        border-color: #03A057;
+        box-shadow: 0 0 0 3px rgba(3, 160, 87, 0.25);
+        outline: 0;
+    }
+
+    .Camp_Login:-webkit-autofill,
+    .Camp_Login:-webkit-autofill:hover,
+    .Camp_Login:-webkit-autofill:focus {
+        -webkit-text-fill-color: #212529;
+        caret-color: #212529;
+        box-shadow: 0 0 0 1000px #dff3e8 inset;
+        -webkit-box-shadow: 0 0 0 1000px #dff3e8 inset;
+        transition: background-color 9999s ease-in-out 0s;
+    }
+
+        .Camp_Login:-webkit-autofill:focus {
+            box-shadow: 0 0 0 1000px #dff3e8 inset, 0 0 0 3px rgba(3, 160, 87, 0.25);
+            -webkit-box-shadow: 0 0 0 1000px #dff3e8 inset, 0 0 0 3px rgba(3, 160, 87, 0.25);
+        }
+
+.toggle-perfil-container {
+    display: flex;
+    background-color: #e6e6e6;
+    border-radius: 50px;
+    padding: 4px;
+    width: 100%;
+    max-width: 350px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.perfil-radio {
+    display: none;
+}
+
+.perfil-label {
+    flex: 1;
+    text-align: center;
+    padding: 8px 16px;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 50px;
+    font-weight: 600;
+    color: #555;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.perfil-radio:checked + .perfil-label {
+    background-color: #00994d;
+    color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}

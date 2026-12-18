@@ -1,0 +1,59 @@
+﻿@{
+    ViewData["Title"] = "Notas";
+    Layout = "~/Views/Shared/_LayoutPainel.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/notas.css" asp-append-version="true" />
+
+<div class="pz-nt-pagina" id="notasPagina">
+    <div class="pz-nt-topo">
+        <h4 class="pz-nt-titulo">Notas</h4>
+
+        <button type="button" class="pz-nt-nova-topo" data-nova-nota aria-label="Nova nota">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+            </svg>
+            <span>Nova nota</span>
+        </button>
+    </div>
+
+    <div class="pz-nt-grade">
+        <div class="pz-nt-lateral">
+            <div class="pz-nt-barra">
+                <div class="pz-nt-campo-busca">
+                    <input type="search" id="notasBusca" class="pz-nt-busca" placeholder="Buscar nota" />
+
+                    <button type="button" id="notasPin" class="pz-nt-pin" aria-pressed="false" aria-label="Buscar dentro da nota aberta" title="Buscar dentro da nota aberta">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M4.146.146A.5.5 0 0 1 4.5 0h7a.5.5 0 0 1 .5.5c0 .68-.342 1.174-.646 1.479-.126.125-.25.224-.354.298v4.431l.078.048c.203.127.476.314.751.555C12.36 7.775 13 8.527 13 9.5a.5.5 0 0 1-.5.5h-4v4.5c0 .276-.224 1.5-.5 1.5s-.5-1.224-.5-1.5V10h-4a.5.5 0 0 1-.5-.5c0-.973.64-1.725 1.17-2.189A6 6 0 0 1 5 6.708V2.277a3 3 0 0 1-.354-.298C4.342 1.674 4 1.179 4 .5a.5.5 0 0 1 .146-.354" />
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="button" class="pz-nt-botao pz-nt-cinza pz-nt-botao-barra" data-nova-nota aria-label="Nova nota">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="pz-nt-lista" id="notasLista"></div>
+        </div>
+
+        <div class="pz-nt-editor">
+            <div class="pz-nt-editor-topo">
+                <button type="button" id="notasVoltar" class="pz-nt-voltar" aria-label="Voltar para a lista de notas">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                    </svg>
+                </button>
+
+                <input type="text" id="notaTitulo" class="pz-nt-campo-titulo" placeholder="Título" maxlength="100" />
+
+                <span id="notasContagem" class="pz-nt-contagem" hidden></span>
+            </div>
+
+            <textarea id="notaTexto" class="pz-nt-texto" placeholder="Escreva suas notas aqui"></textarea>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03A057" />
+    <title>Pague Zero</title>
+    <style>
+        html, body { margin: 0; height: 100%; background: #03A057; }
+    </style>
+</head>
+<body>
+    <script>
+        (async function () {
+            if (!('serviceWorker' in navigator)) {
+                document.body.textContent = 'Este navegador não suporta a demonstração.';
+                return;
+            }
+
+            await navigator.serviceWorker.register('sw-demo.js');
+            await navigator.serviceWorker.ready;
+
+            if (!navigator.serviceWorker.controller) {
+                await new Promise(function (resolver) {
+                    navigator.serviceWorker.addEventListener('controllerchange', resolver);
+                    setTimeout(resolver, 2000);
+                });
+            }
+
+            var destino = new URLSearchParams(location.search).get('ir') || '';
+            var raiz = new URL('./', location.href);
+            location.replace(new URL(destino, raiz).href);
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+﻿@using PagueZero.Web.Models
+@model Estabelecimento
+
+@{
+    var anuncios = ViewData["Anuncios"] as IEnumerable<Anuncio> ?? Enumerable.Empty<Anuncio>();
+    var endereco = $"{Model.Logradouro}, {Model.Numero} — {Model.Bairro}, {Model.Cidade}/{Model.Estado}";
+    var linkMapa = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString($"{Model.Logradouro}, {Model.Numero}, {Model.Bairro}, {Model.Cidade} - {Model.Estado}");
+    var linkTelefone = string.IsNullOrEmpty(Model.Telefone) ? "" : "tel:" + new string(Model.Telefone.Where(c => char.IsDigit(c) || c == '+').ToArray());
+    double? notaMedia = ViewData["NotaMedia"] != null ? Convert.ToDouble(ViewData["NotaMedia"]) : null;
+    var totalAvaliacoes = ViewData["TotalAvaliacoes"] != null ? Convert.ToInt32(ViewData["TotalAvaliacoes"]) : 0;
+    var estrelasCheias = notaMedia.HasValue ? (int)Math.Round(notaMedia.Value) : 0;
+    var selecionadoId = ViewData["SelecionadoId"] as int?;
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/avaliacoes.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/popups.css" asp-append-version="true" />
+
+
+<style>
+    .pz-meus-perfil {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid #ececec;
+        border-radius: 24px;
+        background-color: #f6f7f6;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .pz-pe-rolagem {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding-bottom: 16px;
+    }
+
+    .pz-pe-capa {
+        height: 240px;
+        background-color: #dfe5e1;
+    }
+
+        .pz-pe-capa img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .pz-pe-info {
+        position: relative;
+        margin-top: -32px;
+        padding: 24px 20px 12px;
+        border-radius: 32px 32px 0 0;
+        background-color: #f6f7f6;
+        text-align: center;
+    }
+
+    .pz-pe-titulo {
+        margin: 0 0 8px;
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: #12261b;
+    }
+
+    .pz-pe-texto {
+        margin: 0 0 6px;
+        font-size: 1.05rem;
+        color: #555555;
+    }
+
+        .pz-pe-texto a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+    .pz-pe-anuncios {
+        padding-top: 8px;
+    }
+
+    .pz-meus-perfil .grade-anuncios {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+        max-width: none;
+        margin: 0;
+        padding: 0 16px;
+    }
+
+        .pz-meus-perfil .grade-anuncios > .col {
+            cursor: pointer;
+            border-radius: 22px;
+        }
+
+    @@media (min-width: 768px) {
+        .pz-meus-perfil .grade-anuncios > .pz-anuncio-selecionado {
+            outline: 3px solid #03a057;
+            outline-offset: 2px;
+        }
+    }
+
+    .pz-meus-perfil .pz-anuncio {
+        border-radius: 18px;
+    }
+
+    .pz-meus-perfil .pz-anuncio-imagem {
+        aspect-ratio: 3 / 2;
+    }
+
+        .pz-meus-perfil .pz-anuncio-corpo,
+        .pz-meus-perfil .pz-anuncio-imagem + .pz-anuncio-corpo {
+            margin-top: 0;
+            padding: 8px 10px;
+            border-radius: 0;
+        }
+
+    .pz-meus-perfil .pz-anuncio-nome {
+        font-size: 0.85rem;
+    }
+
+    .pz-meus-perfil .pz-anuncio-loja {
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+    }
+
+    .pz-meus-perfil .pz-anuncio-rodape {
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .pz-meus-perfil .pz-anuncio-qtd {
+        font-size: 0.75rem;
+    }
+
+    .pz-meus-perfil .pz-anuncio-selo {
+        padding: 2px 6px;
+        font-size: 0.62rem;
+    }
+
+    .pz-pe-vazio {
+        margin: 24px 16px;
+        text-align: center;
+        color: #777777;
+    }
+
+    body.dark-mode .pz-meus-perfil {
+        background-color: #1a1a1a;
+        border-color: #3c3c3c;
+    }
+
+    body.dark-mode .pz-pe-capa {
+        background-color: #2a2a2a;
+    }
+
+    body.dark-mode .pz-pe-info {
+        background-color: #1a1a1a;
+    }
+
+    body.dark-mode .pz-pe-titulo {
+        color: #f1f1f1;
+    }
+
+    body.dark-mode .pz-pe-texto,
+    body.dark-mode .pz-pe-vazio {
+        color: #bbbbbb;
+    }
+
+        body.dark-mode .pz-pe-texto a {
+            color: inherit !important;
+        }
+</style>
+
+<div class="pz-meus-perfil">
+    <div class="pz-pe-rolagem">
+        <div class="pz-pe-capa">
+            @if (!string.IsNullOrEmpty(Model.ImagemCaminho))
+            {
+                <img src="@Model.ImagemCaminho" alt="Foto de @Model.NomeEstabelecimento" />
+            }
+        </div>
+
+        <div class="pz-pe-info">
+            <h2 class="pz-pe-titulo">@Model.NomeEstabelecimento</h2>
+
+            <div class="pz-loja-nota">
+                @if (notaMedia.HasValue)
+                {
+                    <span class="pz-loja-estrelas" aria-label="Nota @notaMedia.Value.ToString("0.0") de 5">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            @(i <= estrelasCheias ? "★" : "☆")
+                        }
+                    </span>
+                }
+                else
+                {
+                    <span>Ainda sem avaliações</span>
+                }
+            </div>
+
+            <p class="pz-pe-texto"><a href="@linkMapa" target="_blank" rel="noopener">@endereco</a></p>
+
+            @if (!string.IsNullOrEmpty(Model.Telefone))
+            {
+                <p class="pz-pe-texto"><a href="@linkTelefone">@Model.Telefone</a></p>
+            }
+        </div>
+
+        <div class="pz-pe-anuncios">
+            @if (!anuncios.Any())
+            {
+                <p class="pz-pe-vazio">Você não tem anúncios ativos no momento.</p>
+            }
+            else
+            {
+                <div class="grade-anuncios">
+                    @foreach (var anuncio in anuncios)
+                    {
+                        <div class="col @(anuncio.Id == selecionadoId ? "pz-anuncio-selecionado" : "")"
+                             data-anuncio="@anuncio.Id"
+                             data-busca="@($"{anuncio.Nome} {anuncio.Categoria}".ToLowerInvariant())">
+                            <partial name="_CardAnuncio" model="anuncio" />
+                        </div>
+                    }
+                </div>
+                <p id="perfilSemResultado" class="pz-pe-vazio d-none">Nenhum anúncio encontrado.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    var perfil = document.querySelector('.pz-meus-perfil');
+
+    perfil.addEventListener('click', function (e) {
+        if (e.target.closest('a[href]')) {
+            return;
+        }
+
+        var item = e.target.closest('[data-anuncio]');
+
+        if (!item) {
+            return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.href = '@Url.Action("Index", "Anuncios")?abrir=true&id=' + item.getAttribute('data-anuncio');
+    }, true);
+</script>

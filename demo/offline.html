@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03A057" />
+    <title>Sem conexão - Pague Zero</title>
+    <style>
+        :root {
+            --fundo: #f4f4f4;
+            --texto: #222222;
+            --suave: #666666;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --fundo: #1e1e1e;
+                --texto: #eeeeee;
+                --suave: #bbbbbb;
+            }
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            background-color: var(--fundo);
+            color: var(--texto);
+            font-family: system-ui, sans-serif;
+            text-align: center;
+        }
+
+        img {
+            width: 72px;
+            height: 72px;
+        }
+
+        p {
+            margin: 8px 0 24px;
+            color: var(--suave);
+        }
+
+        button {
+            padding: 12px 28px;
+            border: 0;
+            border-radius: 30px;
+            background-color: #03a057;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <img src="/img/logo-pague-zero-animado.svg" alt="" />
+        <h2>Sem conexão</h2>
+        <p>Verifique sua internet e tente de novo.</p>
+        <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </div>
+</body>
+</html>

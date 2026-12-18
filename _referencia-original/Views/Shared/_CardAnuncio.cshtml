@@ -1,0 +1,43 @@
+﻿@model PagueZero.Web.Models.Anuncio
+
+@{
+    var dias = (Model.DataVencimento.Date - DateTime.Today).Days;
+}
+
+<div class="pz-anuncio h-100 btn-detalhes-anuncio" data-id="@Model.Id">
+    @if (!string.IsNullOrEmpty(Model.ImagemCaminho))
+    {
+        <div class="anuncio-imagem pz-anuncio-imagem">
+            <img src="@Model.ImagemCaminho" alt="@Model.Nome" />
+        </div>
+    }
+    <div class="pz-anuncio-corpo">
+        <h5 class="pz-anuncio-nome">@Model.Nome</h5>
+        <p class="pz-anuncio-loja">@Model.Estabelecimento.NomeEstabelecimento</p>
+        <div class="pz-anuncio-rodape">
+            <span class="pz-anuncio-qtd">@Model.Quantidade<span class="pz-un"> un.</span></span>
+            <span class="badge pz-anuncio-selo text-bg-@(dias <= 5 ? "danger" : dias <= 10 ? "warning" : "success")">
+                @if (dias == 0)
+                {
+                    <text>Vence hoje</text>
+                }
+                else if (dias == 1)
+                {
+                    <text>Vence amanhã</text>
+                }
+                else
+                {
+                    <span class="pz-selo-prefixo">Vence em </span><text>@dias dias</text>
+                }
+            </span>
+            @if (User.IsInRole("Beneficiario") || !(User.Identity?.IsAuthenticated ?? false))
+            {
+                <button type="button" class="pz-anuncio-mais btn-adicionar-carrinho d-inline-flex align-items-center justify-content-center p-0" data-id="@Model.Id" aria-label="Adicionar ao carrinho">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                    </svg>
+                </button>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,379 @@
+﻿@using System.Globalization
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Html
+@using PagueZero.Models
+@{
+    ViewData["Title"] = "Visão Geral";
+    Layout = "~/Views/Shared/_LayoutPainel.cshtml";
+
+    string aba = ViewBag.Aba;
+    string nomeAba = ViewBag.NomeAba;
+    string periodo = ViewBag.Periodo;
+    var rotulos = (List<string>)ViewBag.Rotulos;
+    var valores = (List<int>)ViewBag.Valores;
+    var cartoes = (List<(string Periodo, string Titulo, int Atual, string Tendencia)>)ViewBag.Cartoes;
+
+    bool ehAvaliacoes = aba == "avaliacoes";
+    int meuId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idLogado) ? idLogado : 0;
+
+    double notaMedia = ViewBag.NotaMedia is double nm ? nm : 0;
+    int totalAv = ViewBag.TotalAvaliacoes is int ta ? ta : 0;
+    int[] distribuicao = ViewBag.Distribuicao as int[] ?? new int[5];
+    var comentarios = ViewBag.Comentarios as List<Avaliacao> ?? new List<Avaliacao>();
+    int cheias = (int)Math.Round(notaMedia);
+    string estrelas = new string('★', cheias) + new string('☆', 5 - cheias);
+
+    int maximo = valores.Max() == 0 ? 1 : valores.Max();
+
+    var abas = new[]
+    {
+        ("doacoes", "Doações"),
+        ("anuncios", "Anúncios"),
+        ("acessos", "Acessos"),
+        ("avaliacoes", "Avaliações")
+    };
+
+    int indiceAba = Array.FindIndex(abas, x => x.Item1 == aba);
+
+    var opcoes = new[]
+    {
+        ("24h", "24 horas"),
+        ("7d", "7 dias"),
+        ("1m", "1 mês"),
+        ("1a", "1 ano")
+    };
+
+    string NomeCurto() => abas[indiceAba].Item2;
+
+    string RotuloPeriodo(string p) => Array.Find(opcoes, x => x.Item1 == p).Item2;
+
+    string colunaCartao = ehAvaliacoes ? "col-6" : "col-6 col-lg-3";
+
+    string Botao(string p) => p == periodo
+        ? "btn rounded-pill btn-success fw-semibold px-4"
+        : "btn rounded-pill btn-light border fw-semibold px-4";
+
+    string ClasseCartao(bool ativo) => ativo
+        ? "d-block h-100 text-decoration-none bg-body-tertiary border border-success rounded-4 px-3 py-2"
+        : "d-block h-100 text-decoration-none bg-body-tertiary border rounded-4 px-3 py-2";
+
+    string TextoTendencia(string t) => t == "up"
+        ? "Maior que o período anterior"
+        : t == "down" ? "Menor que o período anterior" : "Igual ao período anterior";
+
+    HtmlString Seta(string t)
+    {
+        string cor, desenho;
+
+        string animLinha = "<animate attributeName=\"stroke-dashoffset\" values=\"1;0;0\" keyTimes=\"0;0.25;1\" dur=\"2.5s\" repeatCount=\"1\" fill=\"freeze\"></animate>";
+        string animPonta = "<animate attributeName=\"stroke-dashoffset\" values=\"1;1;0;0\" keyTimes=\"0;0.25;0.33;1\" dur=\"2.5s\" repeatCount=\"1\" fill=\"freeze\"></animate>";
+        string tracos = "pathLength=\"1\" stroke-dasharray=\"1\"";
+
+        string setaCima = "<polyline " + tracos + " points=\"3,16.5 8.5,10.5 12.5,14 21,4.5\">" + animLinha + "</polyline>"
+                        + "<polyline " + tracos + " points=\"15,4.5 21,4.5 21,10.5\">" + animPonta + "</polyline>";
+
+        if (t == "up")
+        {
+            cor = "text-success";
+            desenho = setaCima;
+        }
+        else if (t == "down")
+        {
+            cor = "text-danger";
+            desenho = "<g transform=\"scale(1,-1) translate(0,-24)\">" + setaCima + "</g>";
+        }
+        else
+        {
+            cor = "text-warning";
+            desenho = "<path " + tracos + " d=\"M5 9h14M5 15h14\">" + animLinha + "</path>";
+        }
+
+        return new HtmlString("<span class=\"" + cor + "\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">" + desenho + "</svg></span>");
+    }
+
+    string N(double d) => d.ToString("0.##", CultureInfo.InvariantCulture);
+    int n = valores.Count;
+    var pontos = new List<string>();
+    for (int i = 0; i < n; i++)
+    {
+        double x = n == 1 ? 500 : i * 1000.0 / (n - 1);
+        double y = 280 - (valores[i] * 250.0 / maximo);
+        pontos.Add(N(x) + "," + N(y));
+    }
+    string linha = string.Join(" ", pontos);
+    string area = "0,300 " + linha + " 1000,300";
+
+    var marcas = new List<int> { 0, maximo };
+    if (maximo >= 4) marcas.Add(maximo / 2);
+    marcas = marcas.Distinct().OrderBy(v => v).ToList();
+
+    double PosicaoY(int v) => 280 - (v * 250.0 / maximo);
+}
+
+<link rel="stylesheet" href="~/css/notificacoes.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/filtros.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" />
+
+<div class="pz-i-pagina" data-aba="@aba" data-periodo="@periodo">
+
+    <div class="pz-i-topo">
+        <h4 class="fw-bold mb-0">Visão Geral</h4>
+
+        <nav class="pz-i-abas aba-@indiceAba">
+            <span class="pz-i-indicador"></span>
+            @foreach (var item in abas)
+            {
+                <a asp-action="Index" asp-route-aba="@item.Item1" data-aba="@item.Item1" class="pz-i-aba @(item.Item1 == aba ? "ativo" : "")">@item.Item2</a>
+            }
+        </nav>
+    </div>
+
+    <div class="card bg-white border rounded-4 mb-2 flex-shrink-0 pz-i-bloco">
+        <div class="card-body p-2">
+            <div class="row g-2">
+
+                <div class="@(ehAvaliacoes ? "col-12 col-lg-7" : "col-12")">
+                    <div class="row g-2">
+                        @foreach (var c in cartoes)
+                        {
+                            <div class="@colunaCartao">
+                                <a href="@(ehAvaliacoes ? null : Url.Action("Index", new { aba, periodo = c.Periodo }))"
+                                   class="@ClasseCartao(!ehAvaliacoes && c.Periodo == periodo)" title="@TextoTendencia(c.Tendencia)">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="fs-3 fw-bold text-success lh-1">@c.Atual</div>
+                                        @Seta(c.Tendencia)
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        <span class="pz-i-titulo-longo">@c.Titulo</span>
+                                        <span class="pz-i-titulo-curto">@NomeCurto() @RotuloPeriodo(c.Periodo)</span>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (ehAvaliacoes)
+                {
+                    <div class="col-12 col-lg-5">
+                        <div class="bg-body-tertiary border rounded-4 px-3 py-2 h-100 d-flex flex-column justify-content-center">
+                            <div class="d-flex align-items-baseline gap-2 mb-1 flex-wrap">
+                                <span class="fs-3 fw-bold lh-1">@notaMedia.ToString("0.0")</span>
+                                <span class="pz-i-estrelas m-0">@estrelas</span>
+                                <span class="small text-muted">(@totalAv avaliações)</span>
+                            </div>
+
+                            @for (int e = 5; e >= 1; e--)
+                            {
+                                int q = distribuicao[e - 1];
+                                int pct = totalAv == 0 ? 0 : q * 100 / totalAv;
+
+                                <div class="d-flex align-items-center gap-2" style="font-size:11px;">
+                                    <span class="text-nowrap" style="width:28px;">@e ★</span>
+                                    <div class="progress flex-grow-1" style="height:5px;">
+                                        <div class="progress-bar bg-warning" style="width:@(pct)%;"></div>
+                                    </div>
+                                    <span class="text-end" style="width:22px;">@q</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+    @if (ehAvaliacoes)
+    {
+        <div class="pz-i-coment" id="pzComentarios"
+             data-url-reagir="@Url.Action("Reagir", "Avaliacoes")"
+             data-url-responder="@Url.Action("Responder", "Avaliacoes")"
+             data-url-excluir-resposta="@Url.Action("ExcluirResposta", "Avaliacoes")">
+
+            <div class="pz-n-card pz-n-conteudo pz-i-coment-card">
+                <div class="pz-i-coment-grade">
+                    <aside class="pz-i-filtros-caixa">
+                        <div class="pz-f-barra pz-f-fixa">
+                            <input type="search" id="filtroBusca" class="form-control pz-n-busca" placeholder="Buscar comentários" />
+
+                            <button type="button" id="botaoFiltros" class="pz-f-botao" aria-label="Filtros" aria-expanded="false">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="pz-f-painel pz-f-recolhivel" id="painelFiltros">
+                            <h6 class="pz-n-titulo pz-n-primeiro">Filtros:</h6>
+                            <label class="pz-n-opcao pz-n-todas">
+                                <input type="checkbox" id="filtroTodas" checked />
+                                Todas
+                            </label>
+
+                            <h6 class="pz-n-titulo">Situação:</h6>
+                            <label class="pz-n-opcao">
+                                <input type="checkbox" class="filtro-situacao" value="respondida" />
+                                Respondidas
+                            </label>
+                            <label class="pz-n-opcao">
+                                <input type="checkbox" class="filtro-situacao" value="pendente" />
+                                Não respondidas
+                            </label>
+
+                            <h6 class="pz-n-titulo">Nota:</h6>
+                            <div class="pz-i-notas">
+                                @for (int e = 5; e >= 1; e--)
+                                {
+                                    <label class="pz-i-nota">
+                                        <input type="checkbox" class="filtro-nota" value="@e" />
+                                        @e ★
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    </aside>
+
+                    <div class="pz-i-coment-lado">
+                        <p class="pz-n-contagem"><span id="totalComentarios">@comentarios.Count</span> comentários</p>
+
+                        <div class="pz-n-rolagem" id="listaComentarios">
+                            @foreach (var a in comentarios)
+                            {
+                                var autor = a.Beneficiario?.NomeUsuario ?? "Beneficiário";
+                                int positivas = a.Reacoes.Count(r => r.Positiva);
+                                int negativas = a.Reacoes.Count(r => !r.Positiva);
+                                var minha = a.Reacoes.FirstOrDefault(r => r.Papel == "Estabelecimento" && r.UsuarioId == meuId);
+                                bool respondida = !string.IsNullOrEmpty(a.Resposta);
+
+                                <article class="pz-i-comentario" data-id="@a.Id" data-nota="@a.Nota"
+                                         data-respondida="@(respondida ? "1" : "0")"
+                                         data-busca="@(autor + " " + a.Comentario + " " + a.Resposta)">
+                                    <div class="pz-i-cabecalho">
+                                        <div>
+                                            <strong>@autor</strong>
+                                            <span class="pz-i-estrelas">@(new string('★', a.Nota) + new string('☆', 5 - a.Nota))</span>
+                                        </div>
+                                        <small class="pz-i-data">@a.DataAvaliacao.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+
+                                    <p class="pz-i-texto">@a.Comentario</p>
+
+                                    <div class="pz-i-acoes">
+                                        <button type="button" data-reacao="true" class="pz-i-reacao @(minha != null && minha.Positiva ? "ativo-positiva" : "")">
+                                            👍 <span class="pz-i-contagem">@positivas</span>
+                                        </button>
+                                        <button type="button" data-reacao="false" class="pz-i-reacao @(minha != null && !minha.Positiva ? "ativo-negativa" : "")">
+                                            👎 <span class="pz-i-contagem">@negativas</span>
+                                        </button>
+                                        <button type="button" class="pz-i-responder btn btn-sm btn-light border rounded-pill fw-semibold" hidden="@respondida">Responder</button>
+                                    </div>
+
+                                    <div class="pz-i-resposta" hidden="@(!respondida)">
+                                        <div class="pz-i-resposta-topo">
+                                            <strong>Resposta do estabelecimento</strong>
+                                            <small class="pz-i-resposta-data pz-i-data">@(a.DataResposta?.ToString("dd/MM/yyyy HH:mm"))</small>
+                                        </div>
+                                        <p class="pz-i-resposta-texto">@a.Resposta</p>
+                                        <button type="button" class="pz-i-excluir-resposta">Excluir resposta</button>
+                                    </div>
+
+                                    <div class="pz-i-form-resposta" hidden>
+                                        <textarea class="form-control" maxlength="500" rows="3" placeholder="Escreva sua resposta"></textarea>
+                                        <div class="d-flex justify-content-end gap-2 mt-2">
+                                            <button type="button" class="pz-i-cancelar btn btn-sm btn-light border rounded-pill">Cancelar</button>
+                                            <button type="button" class="pz-i-enviar btn btn-sm btn-success rounded-pill">Enviar</button>
+                                        </div>
+                                    </div>
+                                </article>
+                            }
+
+                            <p id="semComentarios" class="pz-n-vazio" hidden="@comentarios.Any()">Nenhum comentário por aqui.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card bg-white border rounded-4 pz-i-grafico pz-i-bloco">
+            <div class="card-body p-2">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 px-1 pz-i-cabecalho-grafico">
+                    <h5 class="fw-semibold mb-0">@nomeAba ao longo do tempo</h5>
+
+                    <div class="pz-i-linha-filtros">
+                        <div class="d-flex gap-2 pz-i-periodos">
+                            @foreach (var o in opcoes)
+                            {
+                                <a asp-action="Index" asp-route-aba="@aba" asp-route-periodo="@o.Item1" class="@Botao(o.Item1)">@o.Item2</a>
+                            }
+                        </div>
+
+                        @if (aba == "doacoes")
+                        {
+                            <form asp-action="GerarRelatorio" method="post" target="_blank">
+                                <input type="hidden" name="periodo" value="@periodo" />
+                                <button type="submit" class="pz-i-exportar btn rounded-pill btn-light border text-success fw-semibold d-flex align-items-center gap-2" aria-label="Exportar">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5m-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3" /></svg>
+                                    <span class="pz-i-exportar-texto">Exportar</span>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column bg-body-tertiary border rounded-4 p-2 pz-i-caixa">
+
+                    <div class="pz-i-area d-flex flex-grow-1">
+                        <div class="position-relative flex-grow-1">
+                            <svg viewBox="0 0 1000 300" preserveAspectRatio="none" class="position-absolute top-0 start-0 w-100 h-100 text-success">
+                                @foreach (var m in marcas)
+                                {
+                                    <line x1="0" x2="1000" y1="@N(PosicaoY(m))" y2="@N(PosicaoY(m))" stroke="currentColor" stroke-opacity="0.15" stroke-width="1" vector-effect="non-scaling-stroke" />
+                                }
+                                <polygon points="@area" fill="currentColor" fill-opacity="0.2" />
+                                <polyline points="@linha" fill="none" stroke="currentColor" stroke-width="2.5"
+                                          vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                            </svg>
+
+                            <div class="position-absolute top-0 bottom-0 start-0 end-0 d-flex">
+                                @for (int i = 0; i < n; i++)
+                                {
+                                    <div class="flex-fill h-100" title="@rotulos[i]: @valores[i]"></div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="pz-i-eixo">
+                            @foreach (var m in marcas)
+                            {
+                                <span style="top:@(N(PosicaoY(m) / 3))%;">@m</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex mt-1">
+                        <div class="d-flex flex-fill">
+                            @for (int i = 0; i < rotulos.Count; i++)
+                            {
+                                <div class="flex-fill text-center text-muted" style="font-size:10px;">
+                                    @(rotulos.Count <= 12 || i % 4 == 0 ? rotulos[i] : "")
+                                </div>
+                            }
+                        </div>
+                        <div class="pz-i-eixo-folga"></div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script src="~/js/insights.js" asp-append-version="true"></script>
+}

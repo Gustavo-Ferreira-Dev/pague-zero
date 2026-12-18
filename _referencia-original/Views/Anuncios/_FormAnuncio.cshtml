@@ -1,0 +1,132 @@
+﻿@using PagueZero.Web.Models
+@model Anuncio
+
+@{
+    var editando = Model.Id > 0;
+    var acao = editando ? "Edit" : "Create";
+    var somenteLeitura = editando && Model.Status != StatusAnuncio.Ativo;
+    var textoData = Model.DataVencimento == default ? "" : Model.DataVencimento.ToString("dd/MM/yyyy");
+    var regra = (int)Model.RegraRetirada;
+    var drogaria = ViewBag.Drogaria as bool? ?? false;
+    var categorias = new[] { "Comida", "Bebida", "Higiene", "Limpeza", "Outros" };
+    var cancelandoEdicao = editando && !somenteLeitura;
+}
+
+<form asp-controller="Anuncios" asp-action="@acao" enctype="multipart/form-data" class="pz-an-form" autocomplete="off">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="DataVencimento" />
+
+    @if (!editando && !string.IsNullOrEmpty(Model.ImagemCaminho))
+    {
+        <input type="hidden" name="imagemOrigem" value="@Model.ImagemCaminho" />
+    }
+
+    <div class="pz-an-card pz-an-curvo">
+        <fieldset class="pz-an-conjunto" disabled="@somenteLeitura">
+            <label id="fotoBox" class="pz-an-foto">
+                @if (!string.IsNullOrEmpty(Model.ImagemCaminho))
+                {
+                    <img src="@Model.ImagemCaminho" alt="" />
+                }
+                else
+                {
+                    <span>+ Foto do produto (PNG ou JPG)</span>
+                }
+                <input asp-for="Imagem" type="file" accept=".png,.jpg,.jpeg" id="fotoInput" class="d-none" />
+            </label>
+
+            <div class="pz-an-corpo">
+                <input asp-for="Nome" class="pz-an-campo pz-an-nome" placeholder="Digite o nome do produto" autocomplete="off" />
+                <p class="pz-an-estab">@User.Identity?.Name</p>
+
+                <div class="pz-an-dados">
+                    <div class="pz-an-dado">
+                        <strong>Categoria:</strong>
+                        <div class="pz-an-seletor">
+                            <button type="button" id="botaoCategoria" class="pz-an-pilula">Selecione</button>
+                            <div id="listaCategoria" class="pz-an-opcoes" hidden>
+                                @foreach (var c in categorias)
+                                {
+                                    <button type="button" class="pz-an-opcao" value="@c">@c</button>
+                                }
+                            </div>
+                            <input type="hidden" asp-for="Categoria" />
+                        </div>
+                    </div>
+
+                    <div class="pz-an-dado">
+                        <strong>Requer:</strong>
+                        <div class="pz-an-seletor">
+                            <button type="button" id="botaoRequer" class="pz-an-pilula">Nenhum</button>
+                            <div id="listaRequer" class="pz-an-opcoes" hidden>
+                                <label class="pz-an-opcao"><input type="checkbox" value="1" checked="@((regra & 1) == 1)" /> CPF</label>
+                                <label class="pz-an-opcao"><input type="checkbox" value="2" checked="@((regra & 2) == 2)" /> CadÚnico</label>
+                                @if (drogaria)
+                                {
+                                    <label class="pz-an-opcao"><input type="checkbox" value="4" checked="@((regra & 4) == 4)" /> Receita</label>
+                                }
+                            </div>
+                            <input type="hidden" id="RegraRetirada" name="RegraRetirada" value="@regra" />
+                        </div>
+                    </div>
+
+                    <div class="pz-an-dado">
+                        <strong>Disponível:</strong>
+                        <input type="number" min="1" id="Quantidade" name="Quantidade" class="pz-an-pilula" autocomplete="off"
+                               value="@(Model.Quantidade > 0 ? Model.Quantidade.ToString() : "")" placeholder="?" />
+                    </div>
+
+                    <div class="pz-an-dado">
+                        <strong>Quant. por cliente:</strong>
+                        <input type="number" min="1" id="QuantidadePorBeneficiario" name="QuantidadePorBeneficiario" class="pz-an-pilula" autocomplete="off"
+                               value="@(Model.QuantidadePorBeneficiario > 0 ? Model.QuantidadePorBeneficiario.ToString() : "")" placeholder="?" />
+                    </div>
+                </div>
+
+                <p class="pz-an-rotulo">Observações:</p>
+                <input asp-for="Observacoes" type="text" maxlength="50" class="pz-an-campo pz-an-obs" placeholder="Opcional" autocomplete="off" />
+
+                <div class="pz-an-validade pz-an-v-neutra" style="margin-top:12px;">
+                    <div class="pz-an-data">
+                        <input type="text" id="validadeTexto" class="pz-an-pilula" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric" autocomplete="off" value="@textoData" />
+                        <button type="button" id="botaoCalendario" class="pz-an-calendario" aria-label="Abrir calendário">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z" />
+                            </svg>
+                        </button>
+                        <input type="date" id="validadeCalendario" class="pz-an-oculto" tabindex="-1" />
+                    </div>
+                    <span id="seloVencimento" class="badge">VENCE EM ...</span>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="pz-an-rodape">
+            <div asp-validation-summary="All" class="text-danger small mt-2"></div>
+
+            <div class="pz-an-botoes">
+                <a asp-controller="Anuncios" asp-action="@(editando ? "Index" : "Create")" asp-route-id="@(editando ? Model.Id.ToString() : null)" class="pz-an-botao @(cancelandoEdicao ? "pz-an-laranja" : "pz-an-roxo")">
+                    <img src="~/img/ico/icones-estaticos/icones-abas/cancelar-anuncio.svg" alt="" width="22" height="22" />
+                    <span>@(somenteLeitura ? "Voltar" : cancelandoEdicao ? "Cancelar edição" : "Cancelar")</span>
+                </a>
+
+                @if (editando && !somenteLeitura)
+                {
+                    <button type="submit" class="pz-an-botao pz-an-vermelho" formaction="@Url.Action("Delete", "Anuncios", new { id = Model.Id })"
+                            formmethod="post" formnovalidate onclick="return confirm('Excluir este anúncio?')">
+                        <img src="~/img/ico/icones-estaticos/icones-abas/excluir-anuncio.svg" alt="" width="22" height="22" />
+                        <span>Excluir</span>
+                    </button>
+                }
+
+                @if (!somenteLeitura)
+                {
+                    <button type="submit" class="pz-an-botao pz-an-verde">
+                        <img src="~/img/ico/icones-estaticos/icones-abas/confirmar-anuncio.svg" alt="" width="22" height="22" />
+                        <span>@(editando ? "Concluir" : "Adicionar")</span>
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</form>

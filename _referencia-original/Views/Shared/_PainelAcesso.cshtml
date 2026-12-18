@@ -1,0 +1,133 @@
+﻿<style>
+    .pz-boasvindas-nome,
+    .pz-boasvindas-titulo,
+    .pz-boasvindas-texto,
+    .pz-boasvindas-botao {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    @@media (min-width: 768px) {
+        .pz-usuario.ver-acesso .pz-barra-usuario {
+            height: 44px;
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+
+        .pz-acesso-corpo {
+            max-height: calc(100vh - 80px);
+            max-height: calc(100dvh - 80px);
+            padding: 0 8px 10px;
+        }
+
+        .pz-acesso-corpo .pane-conta > div,
+        .pz-acesso-corpo .login-conteudo {
+            padding-top: 0 !important;
+            padding-bottom: 0.5rem !important;
+        }
+
+        .pz-acesso-corpo .text-center.mb-4,
+        .pz-acesso-corpo .text-center.mb-3 {
+            margin-bottom: 0.5rem !important;
+        }
+
+        .pz-acesso-corpo img[alt="Logo Pague Zero"] {
+            width: 32px !important;
+            height: 32px !important;
+        }
+
+        .pz-acesso-corpo h2 {
+            margin: 2px 0 0 !important;
+            font-size: 1.5rem;
+        }
+
+        .pz-acesso-corpo h4 {
+            margin-bottom: 0;
+            font-size: 1.1rem;
+        }
+
+        .pz-acesso-corpo hr {
+            margin: 0.5rem 0;
+        }
+
+        .pz-acesso-corpo form .form-group.mt-3 {
+            margin-top: 0.25rem !important;
+        }
+
+        .pz-acesso-corpo form .BotaoVerde {
+            margin-top: 0.5rem !important;
+        }
+
+        .pz-acesso-corpo form ~ .mt-3 {
+            margin-top: 0.5rem !important;
+        }
+
+        .pz-acesso-corpo .text-center.mt-2.mb-4 {
+            margin-top: 0.25rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        body.pz-acesso-inicial .pz-usuario.aberto.ver-acesso {
+            animation: none;
+        }
+
+        body.pz-acesso-inicial .pz-boasvindas-topo,
+        body.pz-acesso-inicial .pz-boasvindas-topo * {
+            animation: none !important;
+        }
+
+        body.pz-acesso-inicial .pz-boasvindas-base {
+            transform-origin: var(--pz-origem-x, 50%) 100%;
+            animation: pz-surgir 0.18s ease-out;
+        }
+    }
+</style>
+
+<div class="pz-painel pz-painel-acesso">
+    <div class="pz-painel-interno">
+        <div class="pz-acesso-corpo" data-etapa="boasvindas">
+            <div class="pz-boasvindas">
+                <div class="pz-boasvindas-topo">
+                    <img src="~/img/logo-pague-zero-animado.svg" alt="Pague Zero" />
+                    <div class="pz-boasvindas-nome">Pague Zero</div>
+                </div>
+                <div class="pz-boasvindas-base">
+                    <h2 class="pz-boasvindas-titulo">Doe antes de vencer, receba sem pagar</h2>
+                    <p class="pz-boasvindas-texto">Crie sua conta ou entre para ajudar a zerar o desperdício.</p>
+                    <button type="button" class="pz-boasvindas-botao" data-abrir-cadastro-inicial>Cadastrar</button>
+                    <button type="button" class="pz-boasvindas-botao contorno" data-abrir-login-inicial>Acessar minha conta</button>
+                </div>
+            </div>
+
+            <button type="button" class="pz-acesso-voltar" data-mostrar-boasvindas>
+                <svg class="pz-acesso-seta" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 5l-7 7 7 7" />
+                </svg>
+                Voltar
+            </button>
+
+            <div id="vistaLogin" class="w-100">
+                <partial name="_Acesso" model="new PagueZero.Models.LoginViewModel()" />
+            </div>
+            <div id="vistaCadastro" class="w-100 d-none">
+                <div class="grupo-conta" data-grupo="beneficiario">
+                    <div class="pane-conta">
+                        <partial name="~/Views/Beneficiarios/Create.cshtml" model="new PagueZero.Models.Beneficiario()" />
+                    </div>
+                    <div class="text-center mt-2 mb-4">
+                        <a href="#" class="Link_Cinza" data-trocar-conta="estabelecimento">Sou estabelecimento</a>
+                    </div>
+                </div>
+                <div class="grupo-conta d-none" data-grupo="estabelecimento">
+                    <div class="pane-conta">
+                        <partial name="~/Views/Estabelecimentos/Create.cshtml" model="new PagueZero.Web.Models.Estabelecimento()" />
+                    </div>
+                    <div class="text-center mt-2 mb-4">
+                        <a href="#" class="Link_Cinza" data-trocar-conta="beneficiario">Sou beneficiário</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

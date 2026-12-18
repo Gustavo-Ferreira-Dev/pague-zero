@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03A057" />
+    <meta name="description" content="Pague Zero: plataforma solidária que transforma produtos próximos ao vencimento em doações. Teste a demonstração, instale no seu servidor ou baixe o código." />
+    <title>Pague Zero — doações no lugar do desperdício</title>
+    <link rel="icon" href="demo/favicon.ico" />
+    <style>
+        :root { --verde: #03A057; --verde-esc: #027a42; --texto: #1d2a24; --fundo: #f6faf7; --cartao: #fff; --borda: #d9e6dd; --aviso: #fff6d6; --aviso-borda: #e3c24a; }
+        @media (prefers-color-scheme: dark) {
+            :root { --texto: #e7efe9; --fundo: #101714; --cartao: #17221d; --borda: #28382f; --aviso: #3a3216; --aviso-borda: #8a7424; }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; color: var(--texto); background: var(--fundo); }
+        a { color: var(--verde-esc); }
+        @media (prefers-color-scheme: dark) { a { color: #5fd997; } }
+        .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+        header.topo { background: var(--verde); color: #fff; padding: 3rem 0 3.5rem; text-align: center; }
+        header.topo img { width: 96px; height: 96px; }
+        header.topo h1 { margin: .75rem 0 .25rem; font-size: clamp(1.9rem, 5vw, 2.8rem); }
+        header.topo p { margin: 0 auto 1.5rem; max-width: 40rem; opacity: .95; font-size: 1.1rem; }
+        .botoes { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+        .btn { display: inline-block; padding: .75rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; border: 2px solid #fff; color: #fff; }
+        .btn.cheio { background: #fff; color: var(--verde-esc); }
+        .btn.verde { background: var(--verde); border-color: var(--verde); color: #fff; }
+        nav.menu { position: sticky; top: 0; z-index: 5; background: var(--cartao); border-bottom: 1px solid var(--borda); }
+        nav.menu .wrap { display: flex; gap: 1.1rem; overflow-x: auto; padding-top: .7rem; padding-bottom: .7rem; white-space: nowrap; }
+        nav.menu a { text-decoration: none; font-weight: 600; }
+        section { padding: 2.5rem 0 .5rem; }
+        h2 { font-size: 1.6rem; margin: 0 0 .75rem; }
+        h3 { margin: 1.2rem 0 .4rem; }
+        .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; padding: 1.1rem 1.25rem; }
+        .grade { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        .aviso { background: var(--aviso); border: 2px solid var(--aviso-borda); border-radius: 14px; padding: 1rem 1.25rem; }
+        .aviso h3 { margin-top: 0; }
+        table { border-collapse: collapse; width: 100%; background: var(--cartao); border-radius: 10px; overflow: hidden; }
+        th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--borda); font-size: .95rem; word-break: break-word; }
+        .rolar { overflow-x: auto; }
+        details { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: .7rem 1rem; margin: .6rem 0; }
+        summary { cursor: pointer; font-weight: 700; }
+        code { background: rgba(3,160,87,.12); padding: .1rem .35rem; border-radius: 5px; }
+        ul, ol { padding-left: 1.3rem; }
+        footer { margin-top: 3rem; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--borda); font-size: .9rem; opacity: .85; text-align: center; }
+        button.sec { font: inherit; padding: .5rem 1rem; border-radius: 8px; border: 1px solid var(--borda); background: var(--cartao); color: var(--texto); cursor: pointer; }
+    </style>
+</head>
+<body>
+<header class="topo">
+    <div class="wrap">
+        <img src="demo/img/logo-pague-zero-animado.svg" alt="Logotipo do Pague Zero" />
+        <h1>Pague Zero</h1>
+        <p>Produtos próximos ao vencimento, ainda próprios para uso, viram doação em vez de lixo. Mercados e drogarias doam; quem precisa retira com um código.</p>
+        <div class="botoes">
+            <a class="btn cheio" href="demo/">Testar agora</a>
+            <a class="btn" href="#instalacao">Instalar no meu servidor</a>
+            <a class="btn" href="#codigo" data-gh="">Ver o código</a>
+        </div>
+    </div>
+</header>
+
+<nav class="menu"><div class="wrap">
+    <a href="#sobre">Sobre</a><a href="#demo">Demonstração</a><a href="#tutorial">Como usar</a><a href="#instalacao">Instalação</a><a href="#docs">Documentação</a><a href="#codigo">Código-fonte</a>
+</div></nav>
+
+<main class="wrap">
+    <section id="sobre">
+        <h2>Sobre o projeto</h2>
+        <p>O Pague Zero é uma plataforma solidária criada no curso de Análise e Desenvolvimento de Sistemas (PUC Minas) para combater o desperdício de alimentos, medicamentos e outros produtos. É um marketplace de doações, <strong>sem compra</strong>: estabelecimentos anunciam o que têm, informando quantidade, validade e regra de retirada, e os beneficiários escolhem os itens e retiram com o código do carrinho.</p>
+        <div class="grade">
+            <div class="cartao"><strong>Estabelecimentos</strong><br />Anunciam produtos, confirmam doações pelo código, acompanham resultados (Insights) e avaliações.</div>
+            <div class="cartao"><strong>Beneficiários</strong><br />Encontram doações perto de si, montam o carrinho, retiram e avaliam o atendimento.</div>
+            <div class="cartao"><strong>Segurança e moderação</strong><br />Denúncias de anúncios, estabelecimentos e comentários, com suspensão automática por regras.</div>
+        </div>
+    </section>
+
+    <section id="demo">
+        <h2>Demonstração no navegador</h2>
+        <p>Não precisa instalar nada: <a href="demo/">abra a demonstração</a>. Ela roda inteira no seu navegador, com a mesma aparência do sistema original, e guarda os dados <strong>só no seu aparelho</strong>.</p>
+        <h3>Contas de teste</h3>
+        <div class="rolar"><table>
+            <thead><tr><th>Perfil</th><th>Usuário</th><th>Senha</th></tr></thead>
+            <tbody>
+                <tr><td>Estabelecimento (Supermercados Brasil)</td><td>doacao@supermercadosbrasil.com</td><td>abc.1234</td></tr>
+                <tr><td>Estabelecimento (Farmácia Mineira)</td><td>doacao@farmaciamineira.com</td><td>abc.1234</td></tr>
+                <tr><td>Beneficiário</td><td>usuarioteste ou teste@usuario.com</td><td>1234</td></tr>
+            </tbody>
+        </table></div>
+        <p>Para testar a doação de ponta a ponta: entre como beneficiário, monte um carrinho e anote o código; depois entre como estabelecimento, abra <em>Doação</em> e digite o código. Dois carrinhos já vêm prontos para testar: <code>K7M3Q9XD</code> (com itens do Supermercados Brasil e da Farmácia Mineira) e <code>T4W8B2NH</code> (com itens do Supermercados Brasil e de outra loja). Cada estabelecimento só vê os itens dele.</p>
+
+        <h3>O que é diferente na demonstração</h3>
+        <ul>
+            <li>Os dados ficam no navegador; limpar os dados do site apaga tudo e volta ao estado inicial.</li>
+            <li>O login com Google não existe (aparece o aviso de que não está configurado, como no sistema original sem Google).</li>
+            <li>As fotos dos produtos são ilustrações genéricas. Fotos que você enviar ficam no seu navegador.</li>
+            <li>O relatório do Insights abre em outra janela; para gerar o PDF, escolha <em>Salvar como PDF</em> na janela de impressão.</li>
+            <li>Funciona em navegadores atuais (Chrome, Edge, Firefox, Safari). Na primeira visita a página recarrega uma vez.</li>
+        </ul>
+
+        <div class="aviso">
+            <h3>Anúncios que reaparecem não são bug</h3>
+            <p>A vitrine precisa estar sempre cheia. Por isso, a cada abertura da demonstração, os <strong>anúncios de exemplo</strong> que já venceram são reaproveitados: a validade vai para o mesmo dia do mês seguinte (repetindo até ficar no futuro), o status volta para Ativo e a quantidade original é reposta. Anúncios que <em>você</em> criar não são repostos e vencem normalmente.</p>
+            <p>Esse comportamento vem do arquivo <code>demo/reposicao-mensal.js</code>. Para desativar, troque <code>var ATIVO = true;</code> por <code>false</code> no topo dele.</p>
+        </div>
+        <p style="margin-top:1rem"><button class="sec" id="limpar" type="button">Apagar os dados da demonstração neste navegador</button> <span id="limparMsg"></span></p>
+    </section>
+
+    <section id="tutorial">
+        <h2>Como usar</h2>
+        <details open>
+            <summary>Sou estabelecimento (mercado, drogaria, pet-shop)</summary>
+            <ol>
+                <li><strong>Cadastro e primeiro acesso.</strong> Crie a conta pela tela inicial. No primeiro acesso aparecem o aviso de inatividade, o termo de adesão e a criação do <em>código mestre</em>, que é pedido para confirmar a exclusão da conta.</li>
+                <li><strong>Publique um anúncio</strong> (menu <em>Cadastro</em>): nome, categoria, quantidade, validade, quantidade por beneficiário, regra de retirada (sem exigência, CPF ou CAD Único), observações e foto. Depois de salvo, ele aparece na Home. Anúncios antigos podem ser copiados do histórico para um novo cadastro.</li>
+                <li><strong>Acompanhe</strong> em <em>Meus anúncios</em>: alterne entre Perfil (como o público vê sua loja) e Lista (todos os anúncios e o status de cada um: Ativo, Doado, Vencido, Cancelado). Dá para editar, inativar, reativar e excluir.</li>
+                <li><strong>Confirme a doação</strong> em <em>Doação</em>: peça ao beneficiário o código do carrinho (8 caracteres), digite e clique em Verificar. Marque o que foi entregue, clique em Doar e confirme. A doação passa a constar no histórico e o beneficiário é avisado.</li>
+                <li><strong>Insights</strong>: abas Doações, Anúncios, Acessos ao perfil e Avaliações, com gráficos por 24 horas, 7 dias, 1 mês ou 1 ano e relatório exportável.</li>
+                <li><strong>Avaliações</strong>: veja notas e comentários, reaja e responda (até 500 caracteres).</li>
+                <li><strong>Notas e Notificações</strong>: quadro de notas privado e central de avisos do sistema, com busca e filtros.</li>
+                <li><strong>Ajustes</strong>: perfil e localização, senha, exclusão da conta, tema claro/escuro, posição do menu, prazo das notificações e dos históricos, instalação como aplicativo.</li>
+            </ol>
+            <p>Dica: em <em>Ajustes → Guia</em>, o botão <em>Iniciar tour</em> repete o passo a passo guiado dentro do sistema.</p>
+        </details>
+        <details>
+            <summary>Sou beneficiário</summary>
+            <ol>
+                <li><strong>Cadastre-se</strong> pelo botão de acesso na tela inicial (nome completo, usuário, e-mail e senha).</li>
+                <li><strong>Encontre doações</strong> na Home: busca, categorias e filtros, e destaques de lojas e produtos. Clique em um anúncio para ver os detalhes e a loja.</li>
+                <li><strong>Monte o carrinho</strong>: cada produto tem um limite por beneficiário. O carrinho tem um <strong>código de 8 caracteres</strong>.</li>
+                <li><strong>Retire no estabelecimento</strong>: mostre o código; o estabelecimento confirma a doação.</li>
+                <li><strong>Avalie</strong> a doação (nota de 1 a 5 e comentário de até 100 caracteres) e veja as avaliações das lojas.</li>
+                <li><strong>Denuncie</strong> anúncios, lojas ou comentários inadequados.</li>
+                <li><strong>Perfil e notificações</strong>: edite seus dados, troque a senha ou exclua a conta; acompanhe os avisos das suas doações.</li>
+            </ol>
+        </details>
+    </section>
+
+    <section id="instalacao">
+        <h2>Instalação</h2>
+        <div class="grade">
+            <div class="cartao"><h3>1. Só experimentar</h3><p>Use a <a href="demo/">demonstração</a>. Dá para instalar como aplicativo pelo navegador (Ajustes → Instalação).</p></div>
+            <div class="cartao"><h3>2. Servidor com Docker</h3><p>Sobe o sistema e o banco com um comando. <a href="#" data-gh="/blob/main/servidor/GUIA-DOCKER.md">Guia Docker</a></p></div>
+            <div class="cartao"><h3>3. Windows Server (IIS)</h3><p>Para quem já usa Windows. <a href="#" data-gh="/blob/main/servidor/GUIA-IIS.md">Guia IIS</a></p></div>
+        </div>
+        <p>Para uso real por empresas ou prefeituras, escolha 2 ou 3: eles usam o sistema completo (ASP.NET Core + SQL Server), com dados no seu servidor. Todas as configurações estão em <a href="#" data-gh="/blob/main/servidor/CONFIGURACOES.md">CONFIGURACOES.md</a>. Use sempre HTTPS na internet e guarde a chave de criptografia.</p>
+    </section>
+
+    <section id="docs">
+        <h2>Documentação</h2>
+        <h3>Documentação do projeto</h3>
+        <ul>
+            <li><a href="#" data-gh="/blob/main/docs/01-Documentação de Contexto.md">Contexto</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/02-Especificação do Projeto.md">Especificação do projeto</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/03-Metodologia.md">Metodologia</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/04-Projeto de Interface.md">Projeto de interface</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/05-Arquitetura da Solução.md">Arquitetura da solução</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/06-Template Padrão da Aplicação.md">Template padrão da aplicação</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/07-Programação de Funcionalidades.md">Programação de funcionalidades</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/08-Plano de Testes de Software.md">Plano de testes de software</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/09-Registro de Testes de Software.md">Registro de testes de software</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/10-Plano de Testes de Usabilidade.md">Plano de testes de usabilidade</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/11-Registro de Testes de Usabilidade.md">Registro de testes de usabilidade</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/12-Apresentação do Projeto.md">Apresentação do projeto</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/13-Referências.md">Referências</a></li>
+            <li><a href="#" data-gh="/blob/main/docs/14-Relatórios.md">Relatórios</a></li>
+        </ul>
+        <h3>Instalação e configuração do servidor</h3>
+        <ul>
+            <li><a href="#" data-gh="/blob/main/servidor/GUIA-DOCKER.md">Guia Docker</a></li>
+            <li><a href="#" data-gh="/blob/main/servidor/GUIA-IIS.md">Guia Windows Server / IIS</a></li>
+            <li><a href="#" data-gh="/blob/main/servidor/CONFIGURACOES.md">Tabela de configurações e limites</a></li>
+            <li><a href="#" data-gh="/blob/main/README.md">README do repositório</a></li>
+        </ul>
+    </section>
+
+    <section id="codigo">
+        <h2>Código-fonte</h2>
+        <p>O código do sistema original (ASP.NET Core MVC, .NET 10, SQL Server) está disponível para download na página de <a href="#" data-gh="/releases">Releases</a>. O repositório também traz o código-fonte da demonstração. Veja o <a href="#" data-gh="">repositório no GitHub</a>.</p>
+    </section>
+</main>
+
+<footer><div class="wrap">Pague Zero · projeto acadêmico (ADS, PUC Minas) · demonstração sem fins comerciais</div></footer>
+
+<script>
+    (function () {
+        var host = location.hostname;
+        var partes = location.pathname.split('/').filter(function (p) { return p && p.indexOf('.') === -1; });
+        var usuario = host.slice(-10) === '.github.io' ? host.split('.')[0] : 'SEU-USUARIO';
+        var repo = host.slice(-10) === '.github.io' && partes[0] ? partes[0] : (host.slice(-10) === '.github.io' ? usuario + '.github.io' : 'paguezero');
+        var base = 'https://github.com/' + usuario + '/' + repo;
+        document.querySelectorAll('[data-gh]').forEach(function (a) {
+            a.href = base + encodeURI(a.getAttribute('data-gh'));
+        });
+        document.getElementById('limpar').addEventListener('click', async function () {
+            var regs = await navigator.serviceWorker.getRegistrations();
+            for (var r of regs) {
+                if (r.scope.indexOf('/demo/') !== -1) { await r.unregister(); }
+            }
+            indexedDB.deleteDatabase('pz-demo');
+            document.cookie = '.AspNet.Consent=; Max-Age=0; path=/';
+            document.getElementById('limparMsg').textContent = 'Pronto. Abra a demonstração para recomeçar.';
+        });
+    })();
+</script>
+</body>
+</html>

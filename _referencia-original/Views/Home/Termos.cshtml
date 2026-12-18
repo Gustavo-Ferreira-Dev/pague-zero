@@ -1,0 +1,12 @@
+﻿@using PagueZero.Classes
+@inject IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Termo de Adesão";
+    Layout = User.IsInRole("Estabelecimento") ? "_LayoutPainel" : "_Layout";
+}
+
+<div class="mx-auto py-3" style="max-width:720px;">
+    <h2 class="mb-1">Termo de Adesão</h2>
+    <p class="text-muted">Última atualização: @TermoAdesao.DataAtualizacao.ToString("dd/MM/yyyy")</p>
+    <div>@Html.Raw(TermoAdesao.LerTexto(Env))</div>
+</div>

@@ -1,0 +1,380 @@
+﻿@using PagueZero.Models
+@model IEnumerable<Notificacao>
+@{
+    ViewData["Title"] = "Notificações";
+    Layout = "~/Views/Shared/_LayoutPainel.cshtml";
+    var categorias = new List<string> { "Ajustes", "Anúncio", "Doação", "Perfil", "Segurança" };
+
+    foreach (var n in Model)
+    {
+        var nome = n.Categoria ?? "Geral";
+
+        if (!categorias.Contains(nome))
+        {
+            categorias.Add(nome);
+        }
+    }
+
+    int prazo = ViewBag.Prazo;
+    var hoje = DateTime.Today;
+    DateTime? ultimoDia = null;
+
+    string NomeDia(DateTime d) => d.Date == hoje ? "Hoje" : d.Date == hoje.AddDays(-1) ? "Ontem" : d.ToString("dd/MM/yyyy");
+}
+
+<link rel="stylesheet" href="~/css/notificacoes.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/filtros.css" asp-append-version="true" />
+
+<style>
+    .pz-n-filtro-titulo {
+        display: none;
+    }
+
+    .pz-n-fundo {
+        display: none;
+    }
+
+    .pz-n-tabela .pz-n-dia {
+        display: none;
+    }
+
+    .pz-n-seg {
+        display: inline;
+    }
+
+    @@media (max-width: 767.98px) {
+        body .pz-n-pagina {
+            height: auto;
+        }
+
+        body .pz-n-topo {
+            flex-wrap: nowrap;
+            margin-bottom: 4px;
+        }
+
+        body .pz-n-filtro-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #333333;
+        }
+
+            body .pz-n-filtro-titulo.ativo {
+                background-color: #03a057;
+                color: #ffffff;
+            }
+
+        body.dark-mode .pz-n-filtro-titulo {
+            background-color: #383838;
+            color: #eeeeee;
+        }
+
+            body.dark-mode .pz-n-filtro-titulo.ativo {
+                background-color: #03a057;
+                color: #ffffff;
+            }
+
+        body .pz-n-fundo:not([hidden]) {
+            position: fixed;
+            inset: 0;
+            z-index: 1050;
+            display: block;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        body .pz-n-lateral > .pz-f-painel.aberto {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            z-index: 1051;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: min(92vw, 360px);
+            max-height: 80vh;
+            padding: 12px;
+            overflow-y: auto;
+            border-radius: 24px;
+            background-color: #f8f9fa;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+            transform: translate(-50%, -50%);
+        }
+
+        body.dark-mode .pz-n-lateral > .pz-f-painel.aberto {
+            background-color: #1f1f1f;
+        }
+
+        body .pz-n-grade {
+            gap: 6px;
+        }
+
+        body .pz-n-lateral > .pz-f-barra {
+            display: none;
+        }
+
+        body .pz-n-card.pz-n-conteudo,
+        body.dark-mode .pz-n-card.pz-n-conteudo {
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        body .pz-n-contagem {
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+        }
+
+        body .pz-n-seg {
+            display: none;
+        }
+
+        body .pz-n-tabela .pz-n-dia {
+            display: block;
+        }
+
+            body .pz-n-tabela .pz-n-dia td {
+                display: block;
+                padding: 0;
+                border: 0;
+                color: #777777;
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-align: center;
+            }
+
+            body .pz-n-tabela .pz-n-dia {
+                margin: 12px 0 6px;
+            }
+
+        body .pz-n-tabela .pz-n-linha {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            width: fit-content;
+            max-width: 88%;
+            margin: 0 auto 6px;
+            padding: 8px 12px 5px;
+            border: 0;
+            border-radius: 16px;
+            background-color: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+            body .pz-n-tabela .pz-n-linha[hidden] {
+                display: none;
+            }
+
+            body .pz-n-tabela .pz-n-linha td:nth-child(1),
+            body .pz-n-tabela .pz-n-linha td:nth-child(3) {
+                display: none;
+            }
+
+            body .pz-n-tabela .pz-n-linha td:nth-child(4) {
+                order: 1;
+                flex: none;
+                margin: 0;
+                font-size: 0.9rem;
+                font-weight: 400;
+                color: inherit;
+                text-align: left;
+            }
+
+            body .pz-n-tabela .pz-n-linha td:nth-child(2) {
+                order: 2;
+                align-self: flex-end;
+                margin-top: 2px;
+                font-size: 0.68rem;
+                color: #888888;
+            }
+
+                body .pz-n-tabela .pz-n-linha td:nth-child(2)::before {
+                    content: none;
+                    margin: 0;
+                }
+
+        body.dark-mode .pz-n-tabela .pz-n-linha {
+            border: 0;
+            background-color: #2b2b2b;
+            box-shadow: none;
+        }
+
+            body.dark-mode .pz-n-tabela .pz-n-linha td:nth-child(2),
+            body.dark-mode .pz-n-tabela .pz-n-dia td {
+                color: #bbbbbb;
+            }
+    }
+</style>
+
+<div class="pz-n-pagina">
+    <div class="pz-n-topo">
+        <h4>Notificações</h4>
+
+        <button type="button" id="botaoFiltrosTitulo" class="pz-n-filtro-titulo" aria-label="Filtros">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="pz-n-grade">
+        <div class="pz-n-lateral">
+            <div class="pz-n-card pz-f-barra">
+                <input type="search" id="filtroBusca" class="form-control pz-n-busca" placeholder="Buscar notificações" />
+
+                <button type="button" id="botaoFiltros" class="pz-f-botao" aria-label="Filtros" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="pz-f-painel" id="painelFiltros">
+                <div class="pz-n-card pz-n-categorias">
+                    <h6 class="pz-n-titulo pz-n-primeiro">Filtros:</h6>
+                    <label class="pz-n-opcao pz-n-todas">
+                        <input type="checkbox" id="filtroTodas" checked />
+                        Todas
+                    </label>
+
+                    <h6 class="pz-n-titulo">Categorias:</h6>
+                    @foreach (var categoria in categorias)
+                    {
+                        <label class="pz-n-opcao">
+                            <input type="checkbox" class="filtro-categoria" value="@categoria" />
+                            @categoria
+                        </label>
+                    }
+                </div>
+
+                <div class="pz-n-card">
+                    <h6 class="pz-n-titulo pz-n-primeiro">Filtrar por data</h6>
+                    <input type="date" id="filtroData" class="form-control pz-n-data" />
+                </div>
+            </div>
+        </div>
+
+        <div class="pz-n-card pz-n-conteudo">
+            <p class="pz-n-contagem"><span id="totalNotificacoes">@Model.Count()</span> notificações</p>
+
+            <div class="pz-n-rolagem">
+                <table class="pz-n-tabela">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Hora</th>
+                            <th>Categoria</th>
+                            <th>Notificação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var n in Model)
+                        {
+                            var categoria = n.Categoria ?? "Geral";
+                            var dia = n.DataNotificacao.Date;
+
+                            if (ultimoDia != dia)
+                            {
+                                <tr class="pz-n-dia"><td colspan="4">@NomeDia(dia)</td></tr>
+                                ultimoDia = dia;
+                            }
+
+                            <tr class="pz-n-linha" data-categoria="@categoria" data-data="@n.DataNotificacao.ToString("yyyy-MM-dd")">
+                                <td>@n.DataNotificacao.ToString("dd/MM/yyyy")</td>
+                                <td>@n.DataNotificacao.ToString("HH:mm")<span class="pz-n-seg">@n.DataNotificacao.ToString(":ss")</span></td>
+                                <td>@categoria</td>
+                                <td>
+                                    <strong>@n.Titulo</strong>
+                                    @if (!string.IsNullOrEmpty(n.Texto))
+                                    {
+                                        <div class="pz-n-detalhe">@n.Texto</div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <p id="semNotificacoes" class="pz-n-vazio" hidden="@Model.Any()">Nenhuma notificação por aqui.</p>
+
+                @if (prazo > 0)
+                {
+                    <p class="pz-n-aviso">
+                        As notificações são excluídas automaticamente após @prazo dias.
+                        Você pode mudar isso em <a asp-controller="Estabelecimentos" asp-action="Ajustes" asp-fragment="notificacoes">Ajustes</a>.
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/notificacoes-estabelecimento.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var corpo = document.querySelector('.pz-n-tabela tbody');
+            var botaoTitulo = document.getElementById('botaoFiltrosTitulo');
+            var botaoOriginal = document.getElementById('botaoFiltros');
+            var painel = document.getElementById('painelFiltros');
+            var fundo = document.createElement('div');
+
+            fundo.className = 'pz-n-fundo';
+            fundo.hidden = true;
+            document.body.appendChild(fundo);
+
+            function ajustarDias() {
+                corpo.querySelectorAll('.pz-n-dia').forEach(function (dia) {
+                    var visivel = false;
+                    var proximo = dia.nextElementSibling;
+
+                    while (proximo && !proximo.classList.contains('pz-n-dia')) {
+                        if (proximo.offsetParent !== null) {
+                            visivel = true;
+                        }
+
+                        proximo = proximo.nextElementSibling;
+                    }
+
+                    dia.classList.toggle('pz-oculto-busca', !visivel);
+                });
+            }
+
+            function sincronizar() {
+                var aberto = painel.classList.contains('aberto');
+
+                fundo.hidden = !aberto;
+                botaoTitulo.classList.toggle('ativo', aberto);
+            }
+
+            botaoTitulo.addEventListener('click', function () {
+                botaoOriginal.click();
+            });
+
+            fundo.addEventListener('click', function () {
+                botaoOriginal.click();
+            });
+
+            new MutationObserver(sincronizar).observe(painel, {
+                attributes: true,
+                attributeFilter: ['class']
+            });
+
+            new MutationObserver(ajustarDias).observe(corpo, {
+                attributes: true,
+                subtree: true,
+                attributeFilter: ['hidden', 'style', 'class']
+            });
+
+            ajustarDias();
+        })();
+    </script>
+}

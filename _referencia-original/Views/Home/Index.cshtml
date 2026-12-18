@@ -1,0 +1,192 @@
+﻿@model PagueZero.Models.HomeViewModel
+@using PagueZero.Web.Models
+
+@{
+    ViewData["Title"] = "Home";
+    Layout = "_Layout";
+
+    var categoriasProdutos = ViewBag.CategoriasProdutos as List<string> ?? new List<string>();
+    var estabelecimentos = ViewBag.Estabelecimentos as List<Estabelecimento> ?? new List<Estabelecimento>();
+    var perfilAtual = ViewBag.CategoriaEstabelecimento?.ToString() ?? "";
+    var regraAtual = ViewBag.RegraRetirada?.ToString() ?? "";
+    var categoriaAtual = ViewBag.CategoriaProduto as string ?? "";
+    var localAtual = ViewBag.Localizacao as string ?? "";
+    var estabelecimentoAtual = ViewBag.BuscaEstabelecimento as string ?? "";
+    var produtoAtual = ViewBag.BuscaNomeProduto as string ?? "";
+    var vencimentoAtivo = (bool)ViewBag.VencimentoDistante;
+    var temPosicao = ViewBag.TemPosicao as bool? ?? false;
+    var latitudeAtual = ViewBag.Latitude as string ?? "";
+    var longitudeAtual = ViewBag.Longitude as string ?? "";
+    var semNaRegiao = ViewBag.SemNaRegiao as bool? ?? false;
+    var semFiltros = localAtual == "" && estabelecimentoAtual == "" && categoriaAtual == "" && regraAtual == "" && produtoAtual == "" && !vencimentoAtivo;
+    var ehDrogaria = perfilAtual == "Drogaria" || perfilAtual == "1";
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/setas.css" asp-append-version="true" />
+
+<style>
+    @@media (max-width: 767.98px) {
+        #formFiltros {
+            display: contents;
+        }
+
+        .pz-chips {
+            position: sticky;
+            top: var(--pz-chips-top, 0px);
+            z-index: 1020;
+            margin-top: 0;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background-color: #f8f9fa;
+        }
+
+        body.dark-mode .pz-chips {
+            background-color: #121212;
+        }
+    }
+</style>
+
+<div id="areaDetalhes" class="area-detalhes">
+    <div class="area-detalhes-conteudo">
+
+        <nav class="pz-perfis" aria-label="Tipo de estabelecimento">
+            <a asp-action="Index" asp-route-categoriaEstabelecimento="0" class="pz-perfis-item pz-perfis-mercado @(!ehDrogaria ? "ativo" : "")">Mercados</a>
+            <a asp-action="Index" asp-route-categoriaEstabelecimento="1" class="pz-perfis-item pz-perfis-drogaria @(ehDrogaria ? "ativo" : "")">Drogarias</a>
+        </nav>
+        <div class="pz-perfis-espaco" aria-hidden="true"></div>
+
+        @if (estabelecimentos.Any())
+        {
+            <section class="mb-4">
+                <h3 class="mb-3 fs-4 fw-bold">Estabelecimentos</h3>
+                <div class="pz-lojas">
+                    @foreach (var loja in estabelecimentos)
+                    {
+                        <a asp-controller="Estabelecimentos" asp-action="Perfil" asp-route-id="@loja.Id" class="pz-loja">
+                            @if (!string.IsNullOrEmpty(loja.ImagemCaminho))
+                            {
+                                <img src="@loja.ImagemCaminho" alt="@loja.NomeEstabelecimento" class="pz-loja-foto" />
+                            }
+                            else
+                            {
+                                <span class="pz-loja-foto pz-loja-inicial">@((loja.NomeEstabelecimento ?? "?").Substring(0, 1).ToUpper())</span>
+                            }
+                            <div class="pz-loja-base">
+                                <img src="~/img/ico/icones-estaticos/icones-abas/mercado-anuncio.svg" alt="" class="pz-loja-icone" style="filter: brightness(0) invert(1);" />
+                                <span class="pz-loja-nome">@loja.NomeEstabelecimento</span>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (Model.Destaques.Any())
+        {
+            <section class="pz-destaques-area">
+                <button type="button" class="pz-seta pz-seta-esquerda oculta" id="setaDestaquesEsquerda" aria-label="Destaques anteriores">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                    </svg>
+                </button>
+
+                <div class="pz-destaques" id="listaDestaques">
+                    @foreach (var anuncio in Model.Destaques)
+                    {
+                        <partial name="_CardDestaque" model="anuncio" />
+                    }
+                </div>
+
+                <button type="button" class="pz-seta" id="setaDestaques" aria-label="Próximos destaques">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+                    </svg>
+                </button>
+            </section>
+        }
+
+        <form id="formFiltros" method="get" asp-action="Index">
+            <input type="hidden" id="categoriaEstabelecimento" name="categoriaEstabelecimento" value="@perfilAtual" />
+            <input type="hidden" id="categoriaProduto" name="categoriaProduto" value="@categoriaAtual" />
+            <input type="hidden" id="regraRetirada" name="regraRetirada" value="@regraAtual" />
+            <input type="hidden" id="vencimentoDistante" name="vencimentoDistante" value="@(vencimentoAtivo ? "true" : "")" />
+            <input type="hidden" name="buscaNomeProduto" value="@produtoAtual" />
+            <input type="hidden" id="latitude" name="latitude" value="@latitudeAtual" />
+            <input type="hidden" id="longitude" name="longitude" value="@longitudeAtual" />
+
+            <div class="pz-chips">
+                <a asp-action="Index" asp-route-categoriaEstabelecimento="@perfilAtual" class="pz-chip @(semFiltros ? "ativo" : "")">Todos</a>
+                <button type="button" id="chipPerto" class="pz-chip @(temPosicao ? "ativo" : "")">Perto de mim</button>
+                <button type="button" class="pz-chip pz-chip-seta @(localAtual != "" ? "ativo" : "")" data-menu="menuLocal">Local</button>
+                <button type="button" class="pz-chip pz-chip-seta @(estabelecimentoAtual != "" ? "ativo" : "")" data-menu="menuEstabelecimento">Estabelecimento</button>
+                <button type="button" class="pz-chip pz-chip-seta @(categoriaAtual != "" ? "ativo" : "")" data-menu="menuCategoria">Categoria</button>
+                <button type="button" class="pz-chip pz-chip-seta @(regraAtual != "" ? "ativo" : "")" data-menu="menuRetirada">Retirada</button>
+                <button type="button" class="pz-chip @(vencimentoAtivo ? "ativo" : "")" data-campo="vencimentoDistante" data-valor="@(vencimentoAtivo ? "" : "true")">Vencimento distante</button>
+            </div>
+
+            <div class="pz-chip-menu" id="menuLocal">
+                <input type="text" name="localizacao" form="formFiltros" class="pz-chip-campo" placeholder="Bairro ou Cidade" value="@localAtual" />
+                <button type="submit" form="formFiltros" class="pz-chip-aplicar">Aplicar</button>
+            </div>
+
+            <div class="pz-chip-menu" id="menuEstabelecimento">
+                <input type="text" name="buscaEstabelecimento" form="formFiltros" class="pz-chip-campo" placeholder="Nome do mercado/padaria" value="@estabelecimentoAtual" />
+                <button type="submit" form="formFiltros" class="pz-chip-aplicar">Aplicar</button>
+            </div>
+
+            <div class="pz-chip-menu" id="menuCategoria">
+                <button type="button" class="pz-chip-item @(categoriaAtual == "" ? "ativa" : "")" data-campo="categoriaProduto" data-valor="">Todas</button>
+                @foreach (var categoria in categoriasProdutos)
+                {
+                    <button type="button" class="pz-chip-item @(categoriaAtual == categoria ? "ativa" : "")" data-campo="categoriaProduto" data-valor="@categoria">@categoria</button>
+                }
+            </div>
+
+            <div class="pz-chip-menu" id="menuRetirada">
+                <button type="button" class="pz-chip-item @(regraAtual == "" ? "ativa" : "")" data-campo="regraRetirada" data-valor="">Qualquer requisito</button>
+                <button type="button" class="pz-chip-item @(regraAtual == "Nenhuma" ? "ativa" : "")" data-campo="regraRetirada" data-valor="@RegraRetiradaAnuncio.Nenhuma">Sem exigência</button>
+                <button type="button" class="pz-chip-item @(regraAtual == "CPF" ? "ativa" : "")" data-campo="regraRetirada" data-valor="@RegraRetiradaAnuncio.CPF">CPF</button>
+                <button type="button" class="pz-chip-item @(regraAtual == "CadUnico" ? "ativa" : "")" data-campo="regraRetirada" data-valor="@RegraRetiradaAnuncio.CadUnico">CAD Único</button>
+            </div>
+        </form>
+
+        <section>
+            @if (semNaRegiao)
+            {
+                <div class="alert alert-info py-2 text-center">
+                    Nenhum anúncio encontrado em <strong>@localAtual</strong>. Mostrando os mais próximos de você.
+                </div>
+            }
+
+            @if (!Model.Destaques.Any() && !Model.Anuncios.Any() && !estabelecimentos.Any())
+            {
+                <div class="alert alert-light border text-center py-4 text-muted">
+                    Nenhum anúncio foi encontrado com os filtros selecionados.
+                </div>
+            }
+            else
+            {
+                <div class="grade-anuncios">
+                    @foreach (var anuncio in Model.Anuncios)
+                    {
+                        <div class="col">
+                            <partial name="_CardAnuncio" model="anuncio" />
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <aside id="painelDetalhesAnuncio" class="area-detalhes-painel d-none">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body"></div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/painel-anuncio.js" asp-append-version="true"></script>
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

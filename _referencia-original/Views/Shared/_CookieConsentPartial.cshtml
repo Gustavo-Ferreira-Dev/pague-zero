@@ -1,0 +1,35 @@
+﻿@using Microsoft.AspNetCore.Http.Features
+
+@{
+    var consentFeature = Context.Features.Get<ITrackingConsentFeature>();
+    var showBanner = !consentFeature?.CanTrack ?? false;
+    var cookieString = consentFeature?.CreateConsentCookie();
+}
+
+@if (showBanner)
+{
+    <div id="cookieConsent" class="aviso-dados" role="alert">
+        <p id="cookieTexto">O Pague Zero usa cookies para manter você conectado e lembrar suas preferências.</p>
+        <p id="cookieLista" hidden>Cookies usados: login (PagueZero.Auth), segurança dos formulários (Antiforgery) e esta confirmação (.AspNet.Consent). Também guardamos no seu aparelho o tema, o modo do menu e das notas.</p>
+        <div class="aviso-dados-botoes">
+            <button type="button" id="cookieQuais" class="aviso-dados-secundario" onclick="mostrarCookies()">Quais?</button>
+            <button type="button" data-cookie-string="@cookieString" onclick="aceitarCookies(this)">OK</button>
+        </div>
+    </div>
+
+    <script>
+        function mostrarCookies() {
+            document.getElementById('cookieTexto').hidden = true;
+            document.getElementById('cookieLista').hidden = false;
+            document.getElementById('cookieQuais').remove();
+        }
+
+        function aceitarCookies(botao) {
+            document.cookie = botao.dataset.cookieString;
+            var elemento = document.getElementById('cookieConsent');
+            if (elemento) {
+                elemento.remove();
+            }
+        }
+    </script>
+}

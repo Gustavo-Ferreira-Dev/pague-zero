@@ -1,0 +1,65 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+
+@{
+    var controlador = (string?)ViewContext.RouteData.Values["controller"];
+    var mostrarPrazo = User.IsInRole("Estabelecimento") && controlador == "Estabelecimentos";
+    var prazoMeses = 12;
+
+    if (mostrarPrazo && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idEstabelecimento))
+    {
+        var linha = await Db.Inatividades
+            .AsNoTracking()
+            .FirstOrDefaultAsync(i => i.Tipo == Inatividade.TipoEstabelecimento && i.PerfilId == idEstabelecimento);
+
+        if (linha != null)
+        {
+            prazoMeses = linha.PrazoMeses;
+        }
+    }
+}
+
+<p>O Pague Zero é um projeto acadêmico que conecta estabelecimentos a pessoas que precisam de doações. Esta página explica de forma simples como os dados são tratados.</p>
+
+<h5 class="mt-4">📋 Dados que coletamos</h5>
+<p>No cadastro, guardamos nome, e-mail, senha (protegida por criptografia) e, para estabelecimentos, CNPJ, telefone, endereço e foto. Durante o uso, guardamos carrinhos, doações, avaliações, comentários, notificações e notas.</p>
+
+<h5 class="mt-4">⚙️ Como utilizamos os dados</h5>
+<p>Os dados servem para o funcionamento do sistema: entrar na conta, anunciar produtos, confirmar doações, avaliar estabelecimentos e enviar avisos.</p>
+
+<h5 class="mt-4">🤝 Compartilhamento</h5>
+<p>Os dados do estabelecimento (nome, endereço, telefone e foto) aparecem nos anúncios. Os comentários mostram o nome completo de quem os escreveu. As notas dadas aos estabelecimentos aparecem apenas como contagem por estrela. As notas pessoais de cada estabelecimento são privadas.</p>
+
+<h5 class="mt-4">✅ Seus direitos</h5>
+<p>Você pode editar seus dados, alterar a senha e excluir a conta a qualquer momento. Ao excluir a conta, os dados são apagados.</p>
+
+<h5 class="mt-4">⏳ Exclusão por inatividade</h5>
+<p>Perfis sem uso por 1 ano são excluídos automaticamente, junto com todos os dados. Estabelecimentos podem reduzir esse prazo para 6 ou 3 meses em Ajustes &gt; Privacidade.</p>
+
+@if (mostrarPrazo)
+{
+    <form asp-controller="Inatividade" asp-action="SalvarPrazo" method="post" class="pz-p-form" data-habilitar-ao-mudar>
+        <div class="pz-a-grupo-opcoes">
+            <label class="pz-a-radio">
+                <input type="radio" name="meses" value="3" checked="@(prazoMeses == 3)" />
+                Excluir após 3 meses de inatividade
+            </label>
+            <label class="pz-a-radio">
+                <input type="radio" name="meses" value="6" checked="@(prazoMeses == 6)" />
+                Excluir após 6 meses de inatividade
+            </label>
+            <label class="pz-a-radio">
+                <input type="radio" name="meses" value="12" checked="@(prazoMeses != 3 && prazoMeses != 6)" />
+                Excluir após 1 ano de inatividade (padrão)
+            </label>
+        </div>
+
+        <div class="pz-a-botoes">
+            <button type="submit" class="btn btn-success BotaoVerde" data-salvar disabled>Salvar</button>
+        </div>
+    </form>
+}
+
+<h5 class="mt-4">📞 Contato</h5>
+<p>Dúvidas: suporte@paguezero.com | (31) 98765-4321.</p>

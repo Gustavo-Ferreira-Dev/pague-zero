@@ -1,0 +1,501 @@
+﻿@using System.Globalization
+@using PagueZero.Classes
+@model PagueZero.Web.Models.Estabelecimento
+@inject IWebHostEnvironment Env
+
+@{
+    Layout = "_LayoutPainel";
+    ViewData["Title"] = "Ajustes";
+    var prazo = Model.PrazoNotificacoes ?? 0;
+    var prazoHistoricos = Model.PrazoHistoricos ?? 0;
+    var temFoto = !string.IsNullOrEmpty(Model.ImagemCaminho);
+    var fotoSrc = temFoto ? Url.Content(Model.ImagemCaminho!) : Url.Content("~/img/ico/icones-animados/icones-abas/loja-produtos.svg");
+    string Ico(string caminho) => Url.Content("~/img/ico/icones-animados/" + caminho);
+    var abasInsights = new[] { ("doacoes", "Doações"), ("anuncios", "Anúncios"), ("acessos", "Acessos ao perfil"), ("avaliacoes", "Avaliações") };
+    var periodos = new[] { ("24h", "24h"), ("7d", "7 dias"), ("1m", "1 mês"), ("1a", "1 ano") };
+    var latitudeTexto = ViewData["LatitudeTexto"] as string ?? Model.Latitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+    var longitudeTexto = ViewData["LongitudeTexto"] as string ?? Model.Longitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+    var grupos = new[]
+    {
+        ("Conta", new[] { ("perfil", "Perfil", "icones-dashboard/perfil.svg"), ("seguranca", "Segurança", "icones-abas/seguranca.svg") }),
+        ("Exibição", new[] { ("aparencia", "Aparência", "icones-abas/olho.svg"), ("menu", "Menu", "icones-dashboard/ajustes.svg"), ("insights", "Insights", "icones-dashboard/insights.svg"), ("notificacoes", "Notificações", "icones-dashboard/notificacoes.svg"), ("historicos", "Históricos", "icones-dashboard/historico.svg") }),
+        ("Ajuda", new[] { ("guia", "Guia", "icones-abas/pin.svg"), ("suporte", "Suporte", "icones-abas/ouvidoria.svg"), ("termo", "Termo de uso", "icones-dashboard/relatorios.svg"), ("privacidade", "Privacidade", "icones-abas/pasta.svg"), ("instalacao", "Instalação", "icones-abas/instalacao.svg") })
+    };
+}
+
+<link rel="stylesheet" href="~/css/ajustes.css" asp-append-version="true" />
+
+<style>
+    a.pz-a-opcao {
+        text-decoration: none;
+    }
+
+    @@media (orientation: landscape) and (min-width: 992px) {
+        .pz-a-opcao-notas {
+            display: none;
+        }
+    }
+
+    @@media (orientation: portrait), (max-width: 991.98px) {
+        .pz-a-opcao[data-aba="perfil"] {
+            display: none;
+        }
+    }
+
+    .pz-a-termo h5 {
+        margin: 1.5rem 0 0.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+</style>
+
+<div class="pz-a-pagina" data-estatico="@Url.Content("~/img/ico/icones-estaticos/")" data-animado="@Url.Content("~/img/ico/icones-animados/")">
+    <div class="pz-a-topo">
+        <button type="button" id="ajustesVoltar" class="pz-a-voltar" aria-label="Voltar para o menu de ajustes">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+            </svg>
+        </button>
+        <h3 class="mb-0">Ajustes</h3>
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">@TempData["Sucesso"]</div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Erro"]</div>
+    }
+
+    <div class="pz-a-grade">
+        <div class="pz-a-lateral">
+            <button type="button" class="pz-a-perfil-bloco" data-abrir-perfil>
+                <img src="@fotoSrc" alt="" class="@(temFoto ? "" : "sem-foto")" />
+                <span class="pz-a-perfil-texto">
+                    <strong>@Model.NomeEstabelecimento</strong>
+                    <small>@Model.Email</small>
+                </span>
+            </button>
+
+            @foreach (var (tituloGrupo, opcoesMenu) in grupos)
+            {
+                <div class="pz-a-card">
+                    <h6 class="pz-a-grupo">@tituloGrupo</h6>
+                    @foreach (var (abaMenu, nomeMenu, iconeMenu) in opcoesMenu)
+                    {
+                        <button type="button" class="pz-a-opcao" data-aba="@abaMenu" data-icone="@iconeMenu">
+                            <img class="pz-a-opcao-icone" src="@Url.Content("~/img/ico/icones-estaticos/" + iconeMenu)" alt="" width="22" height="22" onerror="this.onerror=null;this.src='@Url.Content("~/img/ico/icones-animados/" + iconeMenu)'" />
+                            <span>@nomeMenu</span>
+                        </button>
+
+                        @if (abaMenu == "seguranca")
+                        {
+                            <a asp-controller="Notas" asp-action="Index" class="pz-a-opcao pz-a-opcao-notas">
+                                <img class="pz-a-opcao-icone" src="@Url.Content("~/img/ico/icones-estaticos/icones-abas/notas.svg")" alt="" width="22" height="22" />
+                                <span>Notas</span>
+                            </a>
+                        }
+                    }
+                </div>
+            }
+
+            <div class="pz-a-card pz-a-dica">
+                <p>Gerencie sua conta, a exibição e o menu do painel</p>
+            </div>
+        </div>
+
+        <div class="pz-a-card pz-a-conteudo">
+            <section class="pz-a-secao" data-aba="perfil">
+                <form asp-action="Ajustes" method="post" enctype="multipart/form-data" class="pz-p-form" data-editavel data-senha-titulo="Salvar alterações?" data-senha-texto="Digite sua senha atual para salvar as alterações do perfil.">
+                    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+                    <input type="hidden" name="senhaAtual" value="" />
+
+                    <div class="pz-p-foto-wrap">
+                        <button type="button" class="pz-p-foto" id="perfilFoto" data-tem="@(temFoto ? "1" : "0")" aria-label="Ver foto">
+                            <img id="perfilImagem" src="@fotoSrc" data-original="@fotoSrc" alt="Foto do estabelecimento" />
+                        </button>
+                        <button type="button" class="pz-p-lapis" data-lapis disabled aria-label="Trocar foto">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325" />
+                            </svg>
+                        </button>
+                        <input type="file" name="Imagem" id="perfilArquivo" accept=".png,.jpg,.jpeg" hidden />
+                    </div>
+                    <p class="pz-p-erro" id="perfilErro" hidden></p>
+
+                    <fieldset class="pz-a-conjunto" disabled>
+                        <div class="pz-p-linha">
+                            <label asp-for="NomeEstabelecimento" class="pz-p-rotulo">Nome</label>
+                            <input asp-for="NomeEstabelecimento" class="pz-p-campo" />
+                        </div>
+                        <div class="pz-p-linha">
+                            <label asp-for="Perfil" class="pz-p-rotulo">Tipo de estabelecimento</label>
+                            <select asp-for="Perfil" class="pz-p-campo" asp-items="Html.GetEnumSelectList<PagueZero.Classes.Global.Perfil>()"></select>
+                        </div>
+                        <div class="pz-p-linha">
+                            <label asp-for="Email" class="pz-p-rotulo">E-mail</label>
+                            <input asp-for="Email" class="pz-p-campo" />
+                        </div>
+                        <div class="pz-p-linha">
+                            <label asp-for="Telefone" class="pz-p-rotulo">Telefone</label>
+                            <input asp-for="Telefone" class="pz-p-campo" maxlength="15" data-telefone />
+                        </div>
+                        <div class="pz-p-linha">
+                            <label class="pz-p-rotulo">CNPJ</label>
+                            <input class="pz-p-campo" value="@Model.CNPJ" disabled />
+                        </div>
+                        <div class="pz-p-duas">
+                            <div class="pz-p-linha">
+                                <label asp-for="Cep" class="pz-p-rotulo">CEP</label>
+                                <input asp-for="Cep" class="pz-p-campo" oninput="formatarCEP(this)" />
+                            </div>
+                            <div class="pz-p-linha">
+                                <label asp-for="Numero" class="pz-p-rotulo">Número</label>
+                                <input asp-for="Numero" class="pz-p-campo" />
+                            </div>
+                        </div>
+                        <div class="pz-p-linha">
+                            <label asp-for="Logradouro" class="pz-p-rotulo">Rua</label>
+                            <input asp-for="Logradouro" class="pz-p-campo" />
+                        </div>
+                        <div class="pz-p-linha">
+                            <label asp-for="Bairro" class="pz-p-rotulo">Bairro</label>
+                            <input asp-for="Bairro" class="pz-p-campo" />
+                        </div>
+                        <div class="pz-p-duas">
+                            <div class="pz-p-linha">
+                                <label asp-for="Cidade" class="pz-p-rotulo">Cidade</label>
+                                <input asp-for="Cidade" class="pz-p-campo" />
+                            </div>
+                            <div class="pz-p-linha">
+                                <label asp-for="Estado" class="pz-p-rotulo">UF</label>
+                                <input asp-for="Estado" class="pz-p-campo" />
+                            </div>
+                        </div>
+                        <div class="pz-p-linha pz-p-centro">
+                            <label class="pz-p-rotulo">Localização</label>
+                            <button type="button" class="btn btn-outline-success rounded-pill" data-usar-localizacao>Usar minha localização</button>
+                            <p class="pz-a-texto mt-2 mb-0" data-localizacao-status>Atualize se o estabelecimento mudou de lugar.</p>
+                        </div>
+                        <div class="pz-p-duas">
+                            <div class="pz-p-linha">
+                                <label for="latitudeTexto" class="pz-p-rotulo">Latitude</label>
+                                <input id="latitudeTexto" name="latitudeTexto" value="@latitudeTexto" class="pz-p-campo" inputmode="decimal" data-latitude />
+                            </div>
+                            <div class="pz-p-linha">
+                                <label for="longitudeTexto" class="pz-p-rotulo">Longitude</label>
+                                <input id="longitudeTexto" name="longitudeTexto" value="@longitudeTexto" class="pz-p-campo" inputmode="decimal" data-longitude />
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="pz-a-botoes">
+                        <button type="button" class="btn btn-success BotaoVerde" data-editar>Editar</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 BotaoCinza" data-cancelar hidden>Cancelar</button>
+                        <button type="submit" class="btn btn-success BotaoVerde" data-salvar hidden disabled>Salvar</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="pz-a-secao" data-aba="seguranca" hidden>
+                <img src="@Ico("icones-abas/seguranca.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-3">Segurança</h5>
+
+                <form asp-action="SalvarSenha" method="post" class="pz-p-form" data-editavel data-ocultar-ate-editar data-senha-titulo="Alterar a senha?" data-senha-texto="Digite sua senha atual para confirmar a troca de senha.">
+                    <input type="hidden" name="senhaAtual" value="" />
+
+                    <fieldset class="pz-a-conjunto" disabled hidden>
+                        <div class="pz-p-linha">
+                            <label for="novaSenha" class="pz-p-rotulo">Nova senha</label>
+                            <input id="novaSenha" name="novaSenha" type="password" class="pz-p-campo" autocomplete="new-password" />
+                        </div>
+                        <p class="pz-a-texto mb-0">Use ao menos 6 caracteres.</p>
+                    </fieldset>
+
+                    <div class="pz-a-botoes">
+                        <button type="button" class="btn btn-success BotaoVerde" data-editar>Alterar senha</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 BotaoCinza" data-cancelar hidden>Cancelar</button>
+                        <button type="submit" class="btn btn-success BotaoVerde" data-salvar hidden disabled>Salvar</button>
+                    </div>
+                </form>
+
+                <div class="pz-a-bloco">
+                    <h6 class="pz-p-rotulo">Excluir conta</h6>
+                    <p class="pz-a-texto">Ao excluir a conta, todos os seus dados são apagados e essa ação não pode ser desfeita.</p>
+                    <button type="button" class="btn btn-danger BotaoVermelho" data-excluir-conta data-exige-mestre="@(string.IsNullOrEmpty(Model.CodigoMestreHash) ? "0" : "1")">Excluir conta</button>
+                </div>
+
+                <form id="formExcluirConta" asp-controller="Estabelecimentos" asp-action="Delete" method="post" hidden>
+                    <input type="hidden" name="senhaAtual" />
+                    <input type="hidden" name="codigoMestre" />
+                </form>
+            </section>
+
+            <section class="pz-a-secao" data-aba="aparencia" hidden>
+                <img src="@Ico("icones-abas/olho.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-4">Aparência</h5>
+
+                <div class="pz-tema-seg" role="group" aria-label="Seleção de tema">
+                    <span class="pz-tema-indicador"></span>
+                    <button type="button" id="btn-theme-light" class="pz-tema-btn">
+                        <img src="@Ico("icones-abas/sol.svg")" alt="" />
+                        <span>Claro</span>
+                    </button>
+                    <button type="button" id="btn-theme-dark" class="pz-tema-btn">
+                        <img src="@Ico("icones-abas/lua.svg")" alt="" />
+                        <span>Escuro</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="pz-a-secao" data-aba="menu" hidden>
+                <img src="@Ico("icones-dashboard/ajustes.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-4">Menu</h5>
+
+                <div class="pz-a-bloco">
+                    <p class="pz-a-rotulo-grupo">Retrato: menu de baixo</p>
+                    <div class="pz-a-seg">
+                        <input type="radio" name="modoRetrato" id="retratoFlutuante" value="flutuante" data-chave="pzMenuModo" data-padrao />
+                        <label for="retratoFlutuante">Flutuante</label>
+                        <input type="radio" name="modoRetrato" id="retratoFixo" value="fixo" data-chave="pzMenuModo" />
+                        <label for="retratoFixo">Fixo</label>
+                    </div>
+                </div>
+
+                <div class="pz-a-bloco">
+                    <p class="pz-a-rotulo-grupo">Paisagem</p>
+                    <div class="pz-a-seg">
+                        <input type="radio" name="ladoPaisagem" id="paisagemEsquerda" value="esquerda" data-chave="ladoMenuPaisagem" data-padrao />
+                        <label for="paisagemEsquerda">Esquerda</label>
+                        <input type="radio" name="ladoPaisagem" id="paisagemDireita" value="direita" data-chave="ladoMenuPaisagem" />
+                        <label for="paisagemDireita">Direita</label>
+                    </div>
+                </div>
+
+                <div class="pz-a-bloco">
+                    <p class="pz-a-rotulo-grupo">Notas</p>
+                    <div class="pz-a-seg">
+                        <input type="radio" name="modoNotas" id="notasCard" value="card" data-chave="pzNotasModo" data-padrao />
+                        <label for="notasCard">No menu</label>
+                        <input type="radio" name="modoNotas" id="notasBotao" value="botao" data-chave="pzNotasModo" />
+                        <label for="notasBotao">Botão</label>
+                        <input type="radio" name="modoNotas" id="notasOculto" value="oculto" data-chave="pzNotasModo" />
+                        <label for="notasOculto">Ocultas</label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="pz-a-secao" data-aba="insights" hidden>
+                <img src="@Ico("icones-dashboard/insights.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-2">Insights</h5>
+                <p class="pz-a-texto">Período padrão de cada aba de Insights.</p>
+
+                @foreach (var (chave, nome) in abasInsights)
+                {
+                    <div class="pz-a-bloco">
+                        <p class="pz-a-rotulo-grupo">@nome</p>
+                        <div class="pz-a-seg">
+                            @foreach (var (valor, rotulo) in periodos)
+                            {
+                                <input type="radio" name="@($"periodo_{chave}")" id="@($"per_{chave}_{valor}")" value="@valor" data-chave="@($"periodoInsights_{chave}")" data-padrao="@(valor == "7d" ? "1" : null)" />
+                                <label for="@($"per_{chave}_{valor}")">@rotulo</label>
+                            }
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <section class="pz-a-secao" data-aba="notificacoes" hidden>
+                <img src="@Ico("icones-dashboard/notificacoes.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-2">Notificações</h5>
+                <p class="pz-a-texto">Escolha depois de quanto tempo suas notificações são excluídas automaticamente.</p>
+
+                <form asp-controller="Notificacoes" asp-action="SalvarPrazo" method="post" class="pz-p-form" data-habilitar-ao-mudar>
+                    <div class="pz-a-grupo-opcoes">
+                        <label class="pz-a-radio">
+                            <input type="radio" name="prazo" value="30" checked="@(prazo == 30)" />
+                            Excluir após 30 dias
+                        </label>
+                        <label class="pz-a-radio">
+                            <input type="radio" name="prazo" value="90" checked="@(prazo == 90)" />
+                            Excluir após 90 dias
+                        </label>
+                        <label class="pz-a-radio">
+                            <input type="radio" name="prazo" value="0" checked="@(prazo == 0)" />
+                            Nunca excluir
+                        </label>
+
+                        <p class="pz-a-texto mt-3">Ao mudar a opção, a contagem do prazo recomeça do zero a partir de hoje.</p>
+
+                        <div class="form-check form-switch mt-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="resumosAutomaticos" name="resumos" value="true" checked="@Model.ResumosAutomaticos" />
+                            <label class="form-check-label" for="resumosAutomaticos">Resumos automáticos de insights</label>
+                        </div>
+                        <p class="pz-a-texto mt-1 mb-0">Receba nas notificações o resumo do dia, da semana, do mês e do ano.</p>
+                    </div>
+
+                    <div class="pz-a-botoes">
+                        <button type="submit" class="btn btn-success BotaoVerde" data-salvar disabled>Salvar</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="pz-a-secao" data-aba="historicos" hidden>
+                <img src="@Ico("icones-dashboard/historico.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-2">Históricos</h5>
+                <p class="pz-a-texto">Escolha depois de quanto tempo anúncios cancelados ou vencidos são excluídos automaticamente. Doações já confirmadas são mantidas.</p>
+
+                <form asp-controller="Historicos" asp-action="SalvarPrazo" method="post" class="pz-p-form" data-habilitar-ao-mudar>
+                    <div class="pz-a-grupo-opcoes">
+                        <label class="pz-a-radio">
+                            <input type="radio" name="prazo" value="30" checked="@(prazoHistoricos == 30)" />
+                            Excluir após 30 dias
+                        </label>
+                        <label class="pz-a-radio">
+                            <input type="radio" name="prazo" value="90" checked="@(prazoHistoricos == 90)" />
+                            Excluir após 90 dias
+                        </label>
+                        <label class="pz-a-radio">
+                            <input type="radio" name="prazo" value="0" checked="@(prazoHistoricos == 0)" />
+                            Nunca excluir
+                        </label>
+
+                        <p class="pz-a-texto mt-3 mb-0">Ao mudar a opção, a contagem do prazo recomeça do zero a partir de hoje.</p>
+                    </div>
+
+                    <div class="pz-a-botoes">
+                        <button type="submit" class="btn btn-success BotaoVerde" data-salvar disabled>Salvar</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="pz-a-secao" data-aba="guia" hidden>
+                <img src="@Ico("icones-abas/guia.svg")" alt="" class="pz-a-icone pz-a-icone-guia" />
+                <h5 class="mb-2">Guia</h5>
+                <p class="pz-a-texto">Um passo a passo mostrando as principais funções do sistema.</p>
+                <button type="button" class="btn btn-success BotaoVerde" data-tour>Iniciar tour</button>
+            </section>
+
+            <section class="pz-a-secao" data-aba="suporte" hidden>
+                <img src="@Ico("icones-abas/ouvidoria.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-3">Suporte</h5>
+
+                <a class="pz-a-contato" href="mailto:suporte@paguezero.com">
+                    <small>E-mail</small>
+                    <span>suporte@paguezero.com</span>
+                </a>
+                <a class="pz-a-contato" href="tel:+5531987654321">
+                    <small>Telefone</small>
+                    <span>(31) 98765-4321</span>
+                </a>
+                <a class="pz-a-contato" href="https://wa.me/5531987654321" target="_blank" rel="noopener">
+                    <small>WhatsApp</small>
+                    <span>(31) 98765-4321</span>
+                </a>
+            </section>
+
+            <section class="pz-a-secao pz-a-secao-larga" data-aba="termo" hidden>
+                <h3 class="pz-a-titulo-privacidade">Termo de Adesão</h3>
+                <p class="pz-a-texto">Última atualização: @TermoAdesao.DataAtualizacao.ToString("dd/MM/yyyy")</p>
+
+                <div class="pz-a-termo">@Html.Raw(TermoAdesao.LerTexto(Env))</div>
+
+                <a asp-controller="Termo" asp-action="Baixar" class="btn btn-success BotaoVerde mt-3">Baixar termo</a>
+            </section>
+
+            <section class="pz-a-secao pz-a-secao-larga" data-aba="privacidade" hidden>
+                <h3 class="pz-a-titulo-privacidade">Política de Privacidade</h3>
+                <partial name="_Privacidade" />
+            </section>
+
+            <section class="pz-a-secao" data-aba="instalacao" hidden>
+                <img src="@Ico("icones-abas/instalacao.svg")" alt="" class="pz-a-icone" />
+                <h5 class="mb-2">Instalação</h5>
+                <p class="pz-a-texto">Use o Pague Zero como um aplicativo no seu dispositivo.</p>
+
+                <div class="pz-a-instalar">
+                    <button type="button" class="btn btn-success BotaoVerde" data-instalar>Instalar como webapp</button>
+                    <a href="~/downloads/PagueZero.exe" download="PagueZero.exe" class="btn btn-success BotaoVerde">Baixar para Windows (.exe)</a>
+                </div>
+                <p class="pz-a-texto mt-2">A versão para Windows abre o Pague Zero em uma janela própria e precisa de internet.</p>
+            </section>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/ajustes.js" asp-append-version="true"></script>
+    <script src="~/js/menu-ajustes.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var lateral = document.querySelector('.pz-a-lateral');
+            var dica = lateral ? lateral.querySelector('.pz-a-dica') : null;
+
+            if (!dica) {
+                return;
+            }
+
+            var cartoes = lateral.querySelectorAll('.pz-a-card:not(.pz-a-dica)');
+            var ajuda = cartoes[cartoes.length - 1];
+            var paisagem = window.matchMedia('(orientation: landscape) and (min-width: 992px)');
+            var espacoMinimo = 24;
+            var medindo = false;
+            var lacuna = getComputedStyle(lateral).rowGap;
+
+            function restaurar() {
+                lateral.style.display = '';
+                lateral.style.flexDirection = '';
+                lateral.style.rowGap = '';
+                dica.style.display = '';
+                dica.style.flex = '';
+                ajuda.style.flex = '';
+            }
+
+            function ajustar() {
+                if (medindo) {
+                    return;
+                }
+
+                medindo = true;
+                restaurar();
+
+                if (paisagem.matches) {
+                    dica.style.flex = 'none';
+
+                    var area = lateral.getBoundingClientRect().bottom - parseFloat(getComputedStyle(lateral).paddingBottom);
+                    var sobra = area - dica.getBoundingClientRect().bottom;
+
+                    if (sobra >= espacoMinimo) {
+                        dica.style.flex = '';
+                    } else {
+                        if (lacuna && lacuna !== 'normal') {
+                            lateral.style.rowGap = lacuna;
+                        }
+
+                        lateral.style.display = 'flex';
+                        lateral.style.flexDirection = 'column';
+                        dica.style.display = 'none';
+                        ajuda.style.flex = '1 1 auto';
+                    }
+                }
+
+                medindo = false;
+            }
+
+            window.addEventListener('resize', ajustar);
+            window.addEventListener('load', ajustar);
+
+            if (paisagem.addEventListener) {
+                paisagem.addEventListener('change', ajustar);
+            }
+
+            if (window.ResizeObserver) {
+                new ResizeObserver(ajustar).observe(document.querySelector('.pz-a-conteudo'));
+            }
+
+            ajustar();
+        })();
+    </script>
+}
