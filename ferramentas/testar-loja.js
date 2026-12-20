@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     await page.waitForTimeout(800);
     await page.click('.aviso-dados-botoes button').catch(() => {});
     await page.waitForTimeout(400);
-    await page.click('.btn-detalhes-anuncio').catch(e => erros.push('click anuncio: ' + e.message));
+    await page.$eval('.btn-detalhes-anuncio', e => e.click()).catch(e => erros.push('click anuncio: ' + e.message));
     await page.waitForTimeout(1200);
     const link = await page.$('.pz-an-loja, [data-loja], a[href*="Estabelecimentos/Perfil"]');
     console.log('link loja:', link ? await link.evaluate(e => e.outerHTML.slice(0, 200)) : 'nao achou');

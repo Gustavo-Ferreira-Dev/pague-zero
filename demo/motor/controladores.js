@@ -119,7 +119,7 @@ Rotas["GET Home/Index"] = function (c) {
     if (!vazio(buscaEstabelecimento)) {
         base = base.filter(function (a) { return a.Estabelecimento && contem(a.Estabelecimento.NomeEstabelecimento, buscaEstabelecimento); });
     }
-    base = base.filter(function (a) { return a.Estabelecimento && a.Estabelecimento.Perfil === perfilNumero; });
+    base = base.filter(function (a) { return a.Estabelecimento; });
     if (regra !== null) {
         base = base.filter(function (a) {
             return regra === 0 ? a.RegraRetirada === 0 : (a.RegraRetirada & regra) === regra;
@@ -180,6 +180,7 @@ Rotas["GET Home/Index"] = function (c) {
     var viewBag = {
         CategoriasProdutos: categorias,
         Estabelecimentos: estabelecimentos,
+        Parceiros: lojas.filter(ativa),
         BuscaNomeProduto: buscaNomeProduto,
         CategoriaProduto: categoriaProduto,
         BuscaEstabelecimento: buscaEstabelecimento,

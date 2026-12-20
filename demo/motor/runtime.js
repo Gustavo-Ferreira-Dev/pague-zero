@@ -65,7 +65,13 @@ function Imagem(caminho) {
 function criarUrl(rota) {
     return {
         Content: function (caminho) {
-            return caminho.indexOf("~/") === 0 ? BASE + caminho.slice(2) : caminho;
+            if (caminho.indexOf("~/") === 0) {
+                return BASE + caminho.slice(2);
+            }
+            if (caminho.charAt(0) === "/" && caminho.charAt(1) !== "/" && caminho.indexOf(BASE) !== 0) {
+                return Imagem(caminho);
+            }
+            return caminho;
         },
         Action: function (acao, controlador, valores) {
             controlador = controlador || rota.controller;

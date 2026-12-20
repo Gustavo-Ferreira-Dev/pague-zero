@@ -1,0 +1,27 @@
+@{
+    var parceiros = ViewBag.Parceiros ?? [];
+}
+
+<section class="pz-hero" id="pzHero" data-fundo-retrato="@Url.Content("~/img/nova-home/data-fundo-retrato-02.jpg")" data-fundo="@Url.Content("~/img/nova-home/data-fundo-03.jpg")">
+    <div class="pz-hero-texto">
+        <img src="~/img/logo-pague-zero-animado.svg" alt="" class="pz-hero-logo" />
+        <h1 class="pz-hero-titulo" id="pzHeroTitulo">Pague <span>Zero</span></h1>
+        <p class="pz-hero-frase">Produtos próximos ao vencimento viram doação em vez de lixo.<span class="pz-hero-frase-2"> Quem doa anuncia, quem precisa retira com um código.</span></p>
+        <div class="pz-hero-botoes">
+            <button type="button" class="pz-hero-btn" data-instalar>Instalar</button>
+            <button type="button" class="pz-hero-btn cheio" id="pzHeroLogin">Login</button>
+        </div>
+    </div>
+
+    <div class="pz-carrossel" id="pzCarrossel" tabindex="0" aria-label="Estabelecimentos">
+        @foreach (var loja in parceiros)
+        {
+            if (!string.IsNullOrEmpty(loja.ImagemCaminho))
+            {
+                <a asp-controller="Estabelecimentos" asp-action="Perfil" asp-route-id="@loja.Id" class="pz-carrossel-item" aria-label="@loja.NomeEstabelecimento">
+                    <img src="@Imagem(loja.ImagemCaminho)" alt="" draggable="false" />
+                </a>
+            }
+        }
+    </div>
+</section>

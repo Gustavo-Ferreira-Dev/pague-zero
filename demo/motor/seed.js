@@ -1,6 +1,6 @@
 "use strict";
 
-var SEED_VERSAO = 8;
+var SEED_VERSAO = 9;
 
 function dataIso(dias) {
     var d = Hoje();
@@ -14,13 +14,10 @@ function criarDadosIniciais() {
     var agora = new Date().toISOString();
 
     var estabelecimentos = [
-        { Id: 1, Perfil: 0, NomeEstabelecimento: "Supermercados Brasil", CNPJ: "12.345.678/0001-90", Email: "doacao@supermercadosbrasil.com", Telefone: "(31) 3222-1000", Cep: "30110-001", Numero: 450, Logradouro: "Avenida Afonso Pena", Bairro: "Centro", Cidade: "Belo Horizonte", Estado: "MG", Senha: "abc.1234", Latitude: -19.9191, Longitude: -43.9386 },
-        { Id: 2, Perfil: 1, NomeEstabelecimento: "Farmácia Mineira", CNPJ: "23.456.789/0001-01", Email: "doacao@farmaciamineira.com", Telefone: "(31) 3225-2000", Cep: "30140-071", Numero: 120, Logradouro: "Rua Pernambuco", Bairro: "Savassi", Cidade: "Belo Horizonte", Estado: "MG", Senha: "abc.1234", Latitude: -19.9386, Longitude: -43.9341 },
-        { Id: 3, Perfil: 0, NomeEstabelecimento: "Mercado Bom Preço", CNPJ: "34.567.890/0001-12", Email: "contato@mercadobompreco.com", Telefone: "(31) 3351-3000", Cep: "32010-010", Numero: 88, Logradouro: "Avenida João César de Oliveira", Bairro: "Eldorado", Cidade: "Contagem", Estado: "MG", Senha: "abc.1234", Latitude: -19.9319, Longitude: -44.0539 },
-        { Id: 4, Perfil: 0, NomeEstabelecimento: "Hipermercado Vale Verde", CNPJ: "45.678.901/0001-23", Email: "contato@valeverde.com", Telefone: "(31) 3594-4000", Cep: "32600-000", Numero: 1500, Logradouro: "Avenida Amazonas", Bairro: "Centro", Cidade: "Betim", Estado: "MG", Senha: "abc.1234", Latitude: -19.9678, Longitude: -44.1983 },
-        { Id: 5, Perfil: 1, NomeEstabelecimento: "Drogaria Saúde Popular", CNPJ: "56.789.012/0001-34", Email: "contato@saudepopular.com", Telefone: "(31) 3391-5000", Cep: "32110-000", Numero: 301, Logradouro: "Rua Rio Grande do Sul", Bairro: "Industrial", Cidade: "Contagem", Estado: "MG", Senha: "abc.1234", Latitude: -19.94, Longitude: -44.06 },
-        { Id: 6, Perfil: 0, NomeEstabelecimento: "Sacolão Nova Esperança", CNPJ: "67.890.123/0001-45", Email: "contato@novaesperanca.com", Telefone: "(31) 3641-6000", Cep: "33010-000", Numero: 77, Logradouro: "Rua Direita", Bairro: "Centro", Cidade: "Santa Luzia", Estado: "MG", Senha: "abc.1234", Latitude: -19.7697, Longitude: -43.8514 },
-        { Id: 7, Perfil: 1, NomeEstabelecimento: "Drogaria Vida Nova", CNPJ: "78.901.234/0001-56", Email: "contato@drogariavidanova.com", Telefone: "(31) 3499-7000", Cep: "31270-901", Numero: 640, Logradouro: "Avenida Presidente Carlos Luz", Bairro: "Pampulha", Cidade: "Belo Horizonte", Estado: "MG", Senha: "abc.1234", Latitude: -19.8587, Longitude: -43.9715 }
+        { Id: 1, ImagemCaminho: "/img/nova-home/src-04.jpg", Perfil: 0, NomeEstabelecimento: "Supermercados Brasil", CNPJ: "12.345.678/0001-90", Email: "doacao@supermercadosbrasil.com", Telefone: "(31) 3222-1000", Cep: "30110-001", Numero: 450, Logradouro: "Avenida Afonso Pena", Bairro: "Centro", Cidade: "Belo Horizonte", Estado: "MG", Senha: "abc.1234", Latitude: -19.9191, Longitude: -43.9386 },
+        { Id: 2, ImagemCaminho: "/img/nova-home/src-05.jpg", Perfil: 1, NomeEstabelecimento: "Farmácia Mineira", CNPJ: "23.456.789/0001-01", Email: "doacao@farmaciamineira.com", Telefone: "(31) 3225-2000", Cep: "30140-071", Numero: 120, Logradouro: "Rua Pernambuco", Bairro: "Savassi", Cidade: "Belo Horizonte", Estado: "MG", Senha: "abc.1234", Latitude: -19.9386, Longitude: -43.9341 },
+        { Id: 3, ImagemCaminho: "/img/nova-home/src-07.jpg", Perfil: 0, NomeEstabelecimento: "Mercearia Mineira", CNPJ: "34.567.890/0001-12", Email: "contato@merceariamineira.com", Telefone: "(31) 3351-3000", Cep: "32010-010", Numero: 88, Logradouro: "Avenida João César de Oliveira", Bairro: "Eldorado", Cidade: "Contagem", Estado: "MG", Senha: "abc.1234", Latitude: -19.9319, Longitude: -44.0539 },
+        { Id: 4, ImagemCaminho: "/img/nova-home/src-06.jpg", Perfil: 1, NomeEstabelecimento: "Drogaria Brasil", CNPJ: "45.678.901/0001-23", Email: "contato@drogariabrasil.com", Telefone: "(31) 3391-5000", Cep: "32110-000", Numero: 301, Logradouro: "Rua Rio Grande do Sul", Bairro: "Industrial", Cidade: "Contagem", Estado: "MG", Senha: "abc.1234", Latitude: -19.94, Longitude: -44.06 }
     ].map(function (loja) {
         return Object.assign({ ImagemCaminho: null, SuspensoAte: null, Suspensoes: 0, Banido: false, ResumosAutomaticos: true }, loja);
     });
@@ -31,7 +28,7 @@ function criarDadosIniciais() {
 
     var anuncios = SEED_PRODUTOS.map(function (p, i) {
         return {
-            Id: i + 1,
+            Id: p[8],
             Nome: p[0],
             Categoria: p[1],
             Quantidade: p[3],
@@ -78,7 +75,7 @@ function criarDadosIniciais() {
     var visitasPerfil = [];
     var carrinhoItens = [];
     var notificacoes = [];
-    var cargas = { 1: 3, 2: 3, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1 };
+    var cargas = { 1: 3, 2: 3, 3: 1, 4: 1 };
     Object.keys(cargas).forEach(function (chave) {
         var lojaId = Number(chave);
         var seusAnuncios = anuncios.filter(function (a) { return a.EstabelecimentoId === lojaId; });

@@ -1,384 +1,225 @@
 "use strict";
 
+// [nome, categoria, lojaId, quantidade, dias até vencer, por beneficiário, regra de retirada, imagem, id]
 var SEED_PRODUTOS = [
  [
-  "Arroz Tipo 1 5kg",
-  "Alimentos",
-  1,
-  40,
-  6,
-  2,
-  0,
-  "/uploads/produtos/arroz-tipo-1-5kg.svg"
- ],
- [
-  "Feijão Carioca 1kg",
+  "Macarrão Parafuso Santa Amália 500g",
   "Alimentos",
   1,
   60,
-  9,
-  3,
-  0,
-  "/uploads/produtos/feijao-carioca-1kg.svg"
- ],
- [
-  "Leite Integral 1L",
-  "Laticínios",
-  3,
-  80,
-  3,
-  4,
-  1,
-  "/uploads/produtos/leite-integral-1l.svg"
- ],
- [
-  "Iogurte Natural 170g",
-  "Laticínios",
-  3,
-  50,
-  2,
   6,
+  3,
   0,
-  "/uploads/produtos/iogurte-natural-170g.svg"
+  "/img/nova-home/src-12.jpg",
+  1
  ],
  [
-  "Pão Francês (10 un.)",
-  "Padaria",
+  "Amido de Milho Maizena 200g",
+  "Alimentos",
+  1,
+  40,
+  8,
+  2,
+  1,
+  "/img/nova-home/src-16.jpg",
+  2
+ ],
+ [
+  "Batata Palha Extra Fina Yoki",
+  "Alimentos",
   1,
   30,
-  0,
+  15,
   2,
-  0,
-  "/uploads/produtos/pao-frances-10-un.svg"
+  2,
+  "/img/nova-home/src-20.jpg",
+  3
  ],
  [
-  "Pão de Forma 500g",
-  "Padaria",
-  4,
+  "Desinfetante Lavanda Pinho Urca",
+  "Limpeza",
+  1,
   25,
-  1,
+  20,
   2,
-  2,
-  "/uploads/produtos/pao-de-forma-500g.svg"
+  0,
+  "/img/nova-home/src-25.jpg",
+  4
  ],
  [
-  "Banana Prata 1kg",
-  "Hortifruti",
-  6,
+  "Desodorante Flor de Lavanda Monange",
+  "Higiene",
+  1,
   35,
+  15,
+  2,
   1,
-  2,
-  0,
-  "/uploads/produtos/banana-prata-1kg.svg"
+  "/img/nova-home/src-22.jpg",
+  5
  ],
  [
-  "Tomate 1kg",
-  "Hortifruti",
-  6,
-  40,
-  2,
-  2,
-  0,
-  "/uploads/produtos/tomate-1kg.svg"
- ],
- [
-  "Macarrão Espaguete 500g",
+  "Mistura para Bolo de Chocolate São Braz",
   "Alimentos",
-  4,
-  70,
-  14,
+  1,
+  28,
   5,
-  0,
-  "/uploads/produtos/macarrao-espaguete-500g.svg"
+  2,
+  2,
+  "/img/nova-home/src-14.jpg",
+  6
  ],
  [
-  "Óleo de Soja 900ml",
+  "Suco de Abacaxi Suvalan",
+  "Bebidas",
+  1,
+  70,
+  4,
+  3,
+  0,
+  "/img/nova-home/src-10.jpg",
+  7
+ ],
+ [
+  "Farinha de Trigo Dona Benta 1kg",
   "Alimentos",
+  1,
+  50,
+  9,
+  3,
+  1,
+  "/img/nova-home/src-17.jpg",
+  8
+ ],
+ [
+  "Alface Crespa",
+  "Hortifruti",
   1,
   45,
-  12,
-  2,
   1,
-  "/uploads/produtos/oleo-de-soja-900ml.svg"
+  2,
+  2,
+  "/img/nova-home/src-08.jpg",
+  9
  ],
  [
-  "Suco de Laranja 1L",
-  "Bebidas",
-  4,
-  36,
-  7,
-  3,
-  0,
-  "/uploads/produtos/suco-de-laranja-1l.svg"
- ],
- [
-  "Água Mineral 1,5L",
-  "Bebidas",
-  3,
-  90,
-  20,
-  6,
-  0,
-  "/uploads/produtos/agua-mineral-1-5l.svg"
- ],
- [
-  "Biscoito Cream Cracker",
-  "Alimentos",
+  "Batata Inglesa 1kg",
+  "Hortifruti",
   1,
   55,
-  8,
-  4,
+  3,
+  3,
   0,
-  "/uploads/produtos/biscoito-cream-cracker.svg"
+  "/img/nova-home/src-09.jpg",
+  10
  ],
  [
-  "Queijo Mussarela 500g",
+  "Pasta de Dente Oral-B",
+  "Higiene",
+  3,
+  40,
+  22,
+  2,
+  1,
+  "/img/nova-home/src-26.jpg",
+  21
+ ],
+ [
+  "Leite em Pó Integral Itambé",
   "Laticínios",
-  4,
-  20,
-  4,
-  1,
-  2,
-  "/uploads/produtos/queijo-mussarela-500g.svg"
- ],
- [
-  "Sabão em Pó 1kg",
-  "Limpeza",
   3,
-  28,
-  25,
-  2,
-  0,
-  "/uploads/produtos/sabao-em-po-1kg.svg"
- ],
- [
-  "Detergente Líquido 500ml",
-  "Limpeza",
-  1,
-  60,
-  30,
-  3,
-  0,
-  "/uploads/produtos/detergente-liquido-500ml.svg"
- ],
- [
-  "Papel Higiênico 12 rolos",
-  "Higiene",
+  36,
   4,
-  32,
-  35,
   2,
-  1,
-  "/uploads/produtos/papel-higienico-12-rolos.svg"
+  2,
+  "/img/nova-home/src-11.jpg",
+  22
  ],
  [
-  "Sabonete 90g (6 un.)",
-  "Higiene",
-  6,
-  48,
-  18,
-  2,
-  0,
-  "/uploads/produtos/sabonete-90g-6-un.svg"
- ],
- [
-  "Café Torrado 500g",
-  "Alimentos",
-  1,
-  26,
-  16,
-  2,
-  2,
-  "/uploads/produtos/cafe-torrado-500g.svg"
- ],
- [
-  "Açúcar Refinado 1kg",
+  "Macarrão Espaguete Galo 500g",
   "Alimentos",
   3,
   70,
-  22,
-  3,
-  0,
-  "/uploads/produtos/acucar-refinado-1kg.svg"
- ],
- [
-  "Farinha de Trigo 1kg",
-  "Alimentos",
-  4,
-  44,
-  27,
-  3,
-  0,
-  "/uploads/produtos/farinha-de-trigo-1kg.svg"
- ],
- [
-  "Molho de Tomate 340g",
-  "Alimentos",
-  6,
-  80,
-  11,
-  5,
-  0,
-  "/uploads/produtos/molho-de-tomate-340g.svg"
- ],
- [
-  "Sardinha em Lata",
-  "Alimentos",
-  1,
-  38,
-  15,
-  4,
-  0,
-  "/uploads/produtos/sardinha-em-lata.svg"
- ],
- [
-  "Mamão Papaia 1kg",
-  "Hortifruti",
-  6,
-  22,
-  5,
-  2,
-  0,
-  "/uploads/produtos/mamao-papaia-1kg.svg"
- ],
- [
-  "Dipirona 500mg (10 comp.)",
-  "Medicamentos",
-  2,
-  40,
-  9,
-  2,
-  0,
-  "/uploads/produtos/dipirona-500mg-10-comp.svg"
- ],
- [
-  "Paracetamol 750mg",
-  "Medicamentos",
-  5,
-  36,
   12,
-  2,
-  1,
-  "/uploads/produtos/paracetamol-750mg.svg"
+  3,
+  0,
+  "/img/nova-home/src-19.jpg",
+  23
  ],
  [
-  "Vitamina C 1g efervescente",
-  "Vitaminas",
+  "Detergente Ypê Clear",
+  "Limpeza",
+  3,
+  48,
+  27,
   2,
-  30,
+  1,
+  "/img/nova-home/src-27.jpg",
+  24
+ ],
+ [
+  "Açúcar Refinado União 1kg",
+  "Alimentos",
+  3,
+  55,
+  15,
+  3,
+  2,
+  "/img/nova-home/src-21.jpg",
+  25
+ ],
+ [
+  "Feijão Carioca Camil 1kg",
+  "Alimentos",
+  3,
+  65,
   8,
   3,
   0,
-  "/uploads/produtos/vitamina-c-1g-efervescente.svg"
+  "/img/nova-home/src-15.jpg",
+  26
  ],
  [
-  "Protetor Solar FPS 50",
-  "Dermocosméticos",
-  7,
-  18,
-  20,
-  1,
-  0,
-  "/uploads/produtos/protetor-solar-fps-50.svg"
- ],
- [
-  "Soro Fisiológico 500ml",
-  "Medicamentos",
-  2,
-  60,
-  6,
-  4,
-  0,
-  "/uploads/produtos/soro-fisiologico-500ml.svg"
- ],
- [
-  "Shampoo Anticaspa 200ml",
-  "Higiene",
-  5,
-  25,
-  24,
-  2,
-  0,
-  "/uploads/produtos/shampoo-anticaspa-200ml.svg"
- ],
- [
-  "Pomada Cicatrizante",
-  "Dermocosméticos",
-  7,
-  22,
-  15,
-  2,
-  2,
-  "/uploads/produtos/pomada-cicatrizante.svg"
- ],
- [
-  "Álcool em Gel 500ml",
-  "Higiene",
-  2,
-  50,
-  28,
+  "Macarrão Instantâneo Renata Express",
+  "Alimentos",
   3,
-  0,
-  "/uploads/produtos/alcool-em-gel-500ml.svg"
- ],
- [
-  "Complexo B",
-  "Vitaminas",
+  80,
   5,
-  24,
-  13,
-  2,
-  0,
-  "/uploads/produtos/complexo-b.svg"
- ],
- [
-  "Fralda Descartável M",
-  "Higiene Infantil",
-  7,
-  28,
-  19,
+  3,
   1,
-  2,
-  "/uploads/produtos/fralda-descartavel-m.svg"
+  "/img/nova-home/src-13.jpg",
+  27
  ],
  [
-  "Xarope Expectorante 120ml",
-  "Medicamentos",
-  2,
-  20,
-  7,
-  1,
-  0,
-  "/uploads/produtos/xarope-expectorante-120ml.svg"
- ],
- [
-  "Termômetro Digital",
-  "Saúde",
-  5,
-  15,
-  40,
-  1,
-  0,
-  "/uploads/produtos/termometro-digital.svg"
- ],
- [
-  "Curativo Adesivo (40 un.)",
-  "Saúde",
-  7,
-  35,
-  26,
-  2,
-  0,
-  "/uploads/produtos/curativo-adesivo-40-un.svg"
- ],
- [
-  "Antisséptico Bucal 250ml",
-  "Higiene",
-  2,
-  30,
+  "Arroz Prato Fino 5kg",
+  "Alimentos",
+  3,
+  42,
   10,
   2,
+  2,
+  "/img/nova-home/src-18.jpg",
+  28
+ ],
+ [
+  "Café 3 Corações 500g",
+  "Alimentos",
+  3,
+  38,
+  15,
+  2,
   0,
-  "/uploads/produtos/antisseptico-bucal-250ml.svg"
+  "/img/nova-home/src-23.jpg",
+  29
+ ],
+ [
+  "Sabonete Líquido Johnson's Baby",
+  "Higiene",
+  3,
+  24,
+  19,
+  2,
+  1,
+  "/img/nova-home/src-24.jpg",
+  30
  ]
 ];

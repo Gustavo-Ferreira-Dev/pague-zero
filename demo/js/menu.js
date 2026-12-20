@@ -334,16 +334,17 @@
     }
 
     botaoLogo.addEventListener('click', function () {
-        window.abrirIntroducao();
+        if (document.getElementById('pzHero')) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        window.location.href = botaoLogo.getAttribute('data-inicio');
     });
 
     document.querySelectorAll('.pz-radio').forEach(function (radio) {
         radio.addEventListener('change', function () {
-            var naHome = /^\/(Home(\/Index)?)?\/?$/i.test(window.location.pathname);
-            var parametros = new URLSearchParams(naHome ? window.location.search : '');
-
-            parametros.set('categoriaEstabelecimento', radio.value);
-            window.location.href = '/Home/Index?' + parametros.toString();
+            window.pzFiltrarPerfil(Number(radio.value));
         });
     });
 

@@ -1,0 +1,22 @@
+        <style>
+.pz-boasvindas-nome, .pz-boasvindas-titulo, .pz-boasvindas-texto, .pz-boasvindas-botao{font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;}
+@media (orientation:landscape){
+  .pz-usuario.ver-acesso .pz-barra-usuario{height: 44px;padding-top: 2px;padding-bottom: 2px;}
+  .pz-acesso-corpo{max-height: calc(100vh - 80px);max-height: calc(100dvh - 80px);padding: 0 8px 10px;}
+  .pz-acesso-corpo .pane-conta > div, .pz-acesso-corpo .login-conteudo{padding-top: 0 !important;padding-bottom: 0.5rem !important;}
+  .pz-acesso-corpo .text-center.mb-4, .pz-acesso-corpo .text-center.mb-3{margin-bottom: 0.5rem !important;}
+  .pz-acesso-corpo img[alt="Logo Pague Zero"]{width: 32px !important;height: 32px !important;}
+  .pz-acesso-corpo h2{margin: 2px 0 0 !important;font-size: 1.5rem;}
+  .pz-acesso-corpo h4{margin-bottom: 0;font-size: 1.1rem;}
+  .pz-acesso-corpo hr{margin: 0.5rem 0;}
+  .pz-acesso-corpo form .form-group.mt-3{margin-top: 0.25rem !important;}
+  .pz-acesso-corpo form .BotaoVerde{margin-top: 0.5rem !important;}
+  .pz-acesso-corpo form ~ .mt-3{margin-top: 0.5rem !important;}
+  .pz-acesso-corpo .text-center.mt-2.mb-4{margin-top: 0.25rem !important;margin-bottom: 0.5rem !important;}
+}
+@media (orientation:portrait){
+  body.pz-acesso-inicial .pz-usuario.aberto.ver-acesso{animation: none;}
+  body.pz-acesso-inicial .pz-boasvindas-topo, body.pz-acesso-inicial .pz-boasvindas-topo *{animation: none !important;}
+  body.pz-acesso-inicial .pz-boasvindas-base{transform-origin: var(--pz-origem-x, 50%) 100%;animation: pz-surgir 0.18s ease-out;}
+}
+</style>

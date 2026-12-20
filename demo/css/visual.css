@@ -42,7 +42,7 @@ body:has(.pz-usuario.ver-acesso) :is(#popupAnuncio, .pz-loja-popup) {
     }
 }
 
-@media (max-width: 767.98px) {
+@media (orientation:portrait) {
     body:not(.menu-fixo) .pz-pilula.pz-nav {
         max-width: 476px;
         gap: 5px;

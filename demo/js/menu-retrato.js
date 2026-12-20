@@ -270,7 +270,7 @@
     botaoBusca.addEventListener('click', pesquisar);
 
     window.addEventListener('scroll', function () {
-        var retrato = window.matchMedia('(max-width: 767.98px)').matches;
+        var retrato = window.matchMedia('(orientation: portrait)').matches;
 
         if (!retrato || !naHome() || itemAtivo() !== 'inicio') {
             document.body.classList.remove('pz-rolou');

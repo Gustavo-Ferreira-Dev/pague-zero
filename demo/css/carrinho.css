@@ -521,7 +521,7 @@
     font-weight: 700;
 }
 
-@media (max-width: 575.98px) {
+@media (orientation:portrait) {
     .menu-carrinho {
         margin-right: 0.5rem;
         padding: 3px;

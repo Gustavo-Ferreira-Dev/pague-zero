@@ -783,13 +783,13 @@ body.dark-mode .pz-sair-rodape .pz-baixar {
     color: #6ee7b7;
 }
 
-@media (max-width: 575.98px) {
+@media (orientation:portrait) {
     .pz-logo {
         font-size: 1.1rem;
     }
 }
 
-@media (max-width: 767.98px) {
+@media (orientation:portrait) {
     .pz-pilula-central .pz-toggle {
         flex: 1;
     }
@@ -860,7 +860,7 @@ body.dark-mode .pz-sair-rodape .pz-baixar {
     }
 }
 
-@media (min-width: 768px) {
+@media (orientation:landscape) {
     :root {
         --pz-altura: 56px;
     }
@@ -1040,7 +1040,7 @@ body.dark-mode .pz-sair-rodape .pz-baixar {
     }
 }
 
-@media (min-width: 768px) and (max-width: 899.98px) {
+@media not all {
     .pz-logo {
         gap: 0;
         width: calc(var(--pz-altura) + 2px);

@@ -7,7 +7,7 @@
     left: 8px;
 }
 
-@media (min-width: 768px) {
+@media (orientation:landscape) {
     #paginaPrincipal .pz-destaques-area {
         margin-left: 0;
     }

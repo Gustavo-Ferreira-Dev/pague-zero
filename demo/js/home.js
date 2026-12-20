@@ -115,6 +115,10 @@
     function irComPosicao(latitude, longitude) {
         var endereco = new URL(window.location.href);
 
+        if (endereco.searchParams.has('latitude')) {
+            return;
+        }
+
         endereco.searchParams.set('latitude', latitude.toFixed(6));
         endereco.searchParams.set('longitude', longitude.toFixed(6));
         window.location.replace(endereco.toString());
@@ -163,7 +167,7 @@
             pedirPosicao();
         });
 
-        if (!campoLatitude.value && pertoAtivo() && !sessionStorage.getItem(chaveRecusa)) {
+        if (!campoLatitude.value && !new URL(window.location.href).searchParams.has('latitude') && pertoAtivo() && !sessionStorage.getItem(chaveRecusa)) {
             pedirPosicao();
         }
     }

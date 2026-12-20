@@ -30,7 +30,7 @@ body .pz-an-texto-obs {
     font-size: calc(0.85rem + 3px);
 }
 
-@media (max-width: 767.98px) {
+@media (orientation:portrait) {
     :root {
         --pz-topo-h: 76px;
         --pz-topo-recuo: 20px;
@@ -742,7 +742,7 @@ body .pz-an-texto-obs {
     }
 }
 
-@media (max-width: 767.98px) {
+@media (orientation:portrait) {
     body .pz-usuario.aberto,
     body .pz-pilula-central.carrinho-aberto {
         transform-origin: var(--pz-origem-x, 50%) var(--pz-origem-y, 100%);

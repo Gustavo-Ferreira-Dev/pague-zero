@@ -19,14 +19,13 @@
     var longitudeAtual = ViewBag.Longitude ?? "";
     var semNaRegiao = ViewBag.SemNaRegiao ?? false;
     var semFiltros = localAtual == "" && estabelecimentoAtual == "" && categoriaAtual == "" && regraAtual == "" && produtoAtual == "" && !vencimentoAtivo;
-    var ehDrogaria = perfilAtual == "Drogaria" || perfilAtual == "1";
 }
 
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/setas.css" asp-append-version="true" />
 
 <style>
-    @@media (max-width: 767.98px) {
+    @@media (orientation: portrait) {
         #formFiltros {
             display: contents;
         }
@@ -50,11 +49,9 @@
 <div id="areaDetalhes" class="area-detalhes">
     <div class="area-detalhes-conteudo">
 
-        <nav class="pz-perfis" aria-label="Tipo de estabelecimento">
-            <a asp-action="Index" asp-route-categoriaEstabelecimento="0" class="pz-perfis-item pz-perfis-mercado @(!ehDrogaria ? "ativo" : "")">Mercados</a>
-            <a asp-action="Index" asp-route-categoriaEstabelecimento="1" class="pz-perfis-item pz-perfis-drogaria @(ehDrogaria ? "ativo" : "")">Drogarias</a>
-        </nav>
-        <div class="pz-perfis-espaco" aria-hidden="true"></div>
+        <partial name="_Hero" />
+
+        <partial name="_Passos" />
 
         @if (estabelecimentos.Any())
         {

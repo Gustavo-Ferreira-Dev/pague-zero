@@ -57,7 +57,7 @@
     estilo.textContent = [
         '.pz-menu .pz-botao-notas .pz-texto{display:none}',
         'body.dark-mode .pz-menu .pz-botao-notas:not(.ativo) img{filter:brightness(0) invert(1)}',
-        '@media (min-width:992px) and (orientation:landscape){',
+        '@media (orientation:landscape){',
         'body.notas-botao .pz-menu .card-anotacao{display:none}',
         'body.notas-botao .pz-menu .pz-botao-notas{display:flex;align-items:center;justify-content:flex-start;gap:.5rem;width:100%;height:auto;margin-top:auto;padding:.5rem 1rem;border:0;border-radius:999px;background-color:transparent;color:#222222}',
         'body.notas-botao .pz-menu .pz-botao-notas .pz-texto{display:inline}',
@@ -103,11 +103,11 @@
         return;
     }
 
-    var largo = window.matchMedia('(min-width: 768px)');
+    var largo = window.matchMedia('(orientation: landscape)');
     var estilo = document.createElement('style');
 
     estilo.textContent = [
-        '@media (min-width:768px){',
+        '@media (orientation:landscape){',
         '.pz-filtro-paisagem-btn{display:none}',
         '.pz-pilula-central.carrinho-aberto .pz-filtro-paisagem-btn{display:flex}',
         '.pz-pilula-central.carrinho-aberto #btnCarrinho{display:none}',
@@ -233,7 +233,7 @@
             return;
         }
 
-        if (e.target.closest('a, button, input, textarea, select, label, .pz-anuncio, .pz-destaque, .pz-loja, .pz-popup, .pz-loja-popup, .pz-topo, .pz-doa-fundo, .pz-confirmar, .pz-confirmacao, .pz-chip-menu, .modal')) {
+        if (e.target.closest('a, button, input, textarea, select, label, .pz-anuncio, .pz-destaque, .pz-loja, .pz-carrossel, .pz-popup, .pz-loja-popup, .pz-topo, .pz-doa-fundo, .pz-confirmar, .pz-confirmacao, .pz-chip-menu, .modal')) {
             return;
         }
 
@@ -265,7 +265,7 @@
 })();
 
 (function () {
-    var ignorar = '.pz-intro, #pzIntro, .pz-topo, .pz-nav, .pz-etopo, .pz-enav, .pz-menu, .pz-coluna-menu, .pz-barra-inferior, .pz-destaques, .pz-chips, .pz-lojas, .pz-chip-menu, .pz-usuario, .pz-pilula-central, .pz-sobre, .pz-popup, .pz-doa-fundo, .pz-confirmar, .pz-confirmacao, .pz-i-periodos, .pz-toast, .modal, input, textarea, select';
+    var ignorar = '.pz-topo, .pz-nav, .pz-etopo, .pz-enav, .pz-menu, .pz-coluna-menu, .pz-barra-inferior, .pz-destaques, .pz-carrossel, .pz-chips, .pz-lojas, .pz-chip-menu, .pz-usuario, .pz-pilula-central, .pz-sobre, .pz-popup, .pz-doa-fundo, .pz-confirmar, .pz-confirmacao, .pz-i-periodos, .pz-toast, .modal, input, textarea, select';
     var inicioX = null;
     var inicioY = null;
     var valido = false;

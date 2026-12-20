@@ -9,7 +9,7 @@
     var lojaAtual = null;
 
     function retrato() {
-        return window.matchMedia('(max-width: 767.98px)').matches;
+        return window.matchMedia('(orientation: portrait)').matches;
     }
 
     function popupLoja() {

@@ -1,4 +1,4 @@
-﻿@media (min-width: 768px) {
+﻿@media (orientation:landscape) {
     body #popupAnuncio .pz-popup-caixa {
         height: 100%;
     }

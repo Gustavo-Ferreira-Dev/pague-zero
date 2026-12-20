@@ -2,7 +2,7 @@ html {
     font-size: 14px;
 }
 
-@media (min-width: 768px) {
+@media (orientation:landscape) {
     html {
         font-size: 16px;
     }
@@ -21,7 +21,7 @@ body {
     margin-bottom: 90px;
 }
 
-@media (min-width: 768px) {
+@media (orientation:landscape) {
     body {
         margin-bottom: 60px;
     }
@@ -503,7 +503,7 @@ body {
     }
 }
 
-@media (max-width: 575.98px) {
+@media (orientation:portrait) {
     .card-notas {
         min-height: 170px;
         padding: 20px 14px;
@@ -534,7 +534,7 @@ body {
     }
 }
 
-@media (min-width: 768px) {
+@media (orientation:landscape) {
     .card-anotacao {
         max-width: 480px;
     }

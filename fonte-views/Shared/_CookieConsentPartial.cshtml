@@ -21,6 +21,9 @@
             document.getElementById('cookieTexto').hidden = true;
             document.getElementById('cookieLista').hidden = false;
             document.getElementById('cookieQuais').remove();
+            if (window.pzCookieAjustar) {
+                window.pzCookieAjustar();
+            }
         }
 
         function aceitarCookies(botao) {
@@ -28,6 +31,9 @@
             var elemento = document.getElementById('cookieConsent');
             if (elemento) {
                 elemento.remove();
+            }
+            if (window.pzEntrar && window.pzEstado && pzEstado.cookie()) {
+                window.pzEntrar();
             }
         }
     </script>
